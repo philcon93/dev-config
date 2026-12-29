@@ -4,7 +4,7 @@ on:
   workflow_call:
     inputs:
       e2e-command:
-        description: Optional command to run after pnpm check, for example `pnpm test:e2e`.
+        description: Optional command to run after pnpm check (which includes format:check), for example `pnpm test:e2e`.
         type: string
         required: false
         default: ""
@@ -56,7 +56,8 @@ jobs:
       - name: Check commit authors
         if: github.event_name == 'pull_request'
         run: pnpm exec guardrails check-authors --range "origin/${{ github.base_ref }}..${{ github.event.pull_request.head.sha }}"
-      - run: pnpm check
+      - name: Run pnpm check
+        run: pnpm check
       - name: Install Playwright Chromium
         if: inputs.playwright
         run: pnpm exec playwright install --with-deps chromium

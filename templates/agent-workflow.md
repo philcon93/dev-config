@@ -10,7 +10,7 @@ From the repo root:
 pnpm check
 ```
 
-That runs lint, typecheck, unit tests and build. CI runs the same command through the shared checks workflow.
+That runs lint, typecheck, unit tests, build and `format:check` (`prettier --check .`). CI runs the same command through the shared checks workflow. Keep `format:check` in the root `check` script.
 
 ## Screenshots
 

@@ -4,6 +4,8 @@ Shared lint configs, commit-author guardrails and reusable CI for philcon93 repo
 
 This is a pnpm + Turborepo workspace of packages only. Consumers install from GitHub with a pinned tag. Nothing is published to npm.
 
+Adopting these packages in a product monorepo: follow the ordered checklist in [docs/adopting.md](docs/adopting.md).
+
 ## Packages
 
 | Package                          | Entry points                                                                |
@@ -17,20 +19,25 @@ This is a pnpm + Turborepo workspace of packages only. Consumers install from Gi
 
 ## Install
 
-Use pnpm's git subdirectory syntax. Quote the specifier so the shell does not treat `&` as a background operator.
+Use pnpm's git subdirectory syntax. Quote the specifier so the shell does not treat `&` as a background operator. Pin `v0.1.1`.
+
+Install shared tooling on the **monorepo root** `package.json`. Screenshots resolve Playwright from that root file.
 
 ```json
 {
   "devDependencies": {
-    "@philcon93/eslint-config": "github:philcon93/dev-config#v0.1.0&path:packages/eslint-config",
-    "@philcon93/stylelint-config": "github:philcon93/dev-config#v0.1.0&path:packages/stylelint-config",
-    "@philcon93/guardrails": "github:philcon93/dev-config#v0.1.0&path:packages/guardrails",
+    "@philcon93/eslint-config": "github:philcon93/dev-config#v0.1.1&path:packages/eslint-config",
+    "@philcon93/stylelint-config": "github:philcon93/dev-config#v0.1.1&path:packages/stylelint-config",
+    "@philcon93/guardrails": "github:philcon93/dev-config#v0.1.1&path:packages/guardrails",
     "eslint": "^9.38.0",
+    "prettier": "^3",
     "stylelint": "^18.3.0"
   },
   "scripts": {
     "lint": "eslint . && stylelint \"**/*.css\"",
-    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm format:check",
     "prepare": "guardrails install-hooks",
     "screenshots": "guardrails screenshots",
     "test:repeat": "guardrails repeat"
@@ -38,11 +45,13 @@ Use pnpm's git subdirectory syntax. Quote the specifier so the shell does not tr
 }
 ```
 
-Until `v0.1.0` is tagged, pin a branch or commit instead of the tag.
+`pnpm check` is the standard gate. Keep `format:check` (`prettier --check .`) in that script so adopting repos do not drop formatting checks.
 
 Packages ship plain ESM. A git install does not need a build step.
 
 ## ESLint
+
+TypeScript 5/6 repos install `@philcon93/eslint-config`. TypeScript 7 repos install `@philcon93/eslint-config-babel`. The adoption guide lists both install paths.
 
 ```js
 // eslint.config.mjs
@@ -77,8 +86,6 @@ TypeScript 7 repos should install `@philcon93/eslint-config-babel`. That package
   }
 }
 ```
-
-Until `v0.1.1` is tagged, pin `feat/ts7-eslint-entrypoint` or a commit instead of the tag.
 
 ```js
 // eslint.config.mjs
@@ -124,6 +131,10 @@ Add `commit-authors.json` at the repo root:
 pnpm exec guardrails check-authors --range origin/main..HEAD
 ```
 
+## Screenshots
+
+`pnpm screenshots` runs `guardrails screenshots`. That CLI loads `@playwright/test` or `playwright` from the repo root. Add the Playwright package to the root `devDependencies` even when an app workspace already depends on it.
+
 ## CI
 
 ```yaml
@@ -136,17 +147,17 @@ on:
 
 jobs:
   checks:
-    uses: philcon93/dev-config/.github/workflows/checks.yml@v0.1.0
+    uses: philcon93/dev-config/.github/workflows/checks.yml@v0.1.1
     with:
       e2e-command: pnpm test:e2e
       playwright: true
 ```
 
-The reusable workflow checks out with full history, installs pnpm and Node, runs a frozen install, checks PR commit authors, then runs `pnpm check`. Pass `screenshots: true` to capture screenshots after checks.
+The reusable workflow checks out with full history, installs pnpm and Node, runs a frozen install, checks PR commit authors, then runs `pnpm check`. `pnpm check` includes `format:check`. Pass `screenshots: true` to capture screenshots after checks.
 
 ## Templates
 
-Copy the files under [`templates/`](templates/README.md) for the pull request template and `docs/agent-workflow.md`.
+Copy the files under [`templates/`](templates/README.md) for the pull request template and `docs/agent-workflow.md`. The canonical pull request template is [`templates/pull_request_template.md`](templates/pull_request_template.md); this repo's `.github/pull_request_template.md` is the same file.
 
 ## Local development
 
@@ -154,3 +165,5 @@ Copy the files under [`templates/`](templates/README.md) for the pull request te
 pnpm install
 pnpm check
 ```
+
+`pnpm check` runs lint, typecheck, unit tests, build and `format:check` (`prettier --check .`).

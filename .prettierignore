@@ -1,3 +1,4 @@
 pnpm-lock.yaml
 .turbo
 node_modules
+**/lint-fixtures/**

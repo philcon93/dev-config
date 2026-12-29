@@ -4,7 +4,7 @@
 
 ## Automated checks
 
-- [ ] `pnpm check` passed
+- [ ] `pnpm check` passed (includes `format:check`)
 
 <!-- Paste the `pnpm check` result, or note the CI run. -->
 
