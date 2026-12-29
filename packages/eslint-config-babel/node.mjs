@@ -4,11 +4,10 @@ import {
   babelTsxParserOptions,
   babelTypescriptParserOptions,
 } from "./babel-parser.mjs";
-import { babelNodeGuardrailRules } from "./rules.mjs";
+import { nodeGuardrailRules } from "./rules.mjs";
 
 /**
- * Node scripts for the Babel entry: same assertion bans as Babel base,
- * `console` allowed.
+ * Node scripts: same assertion bans as the base config, `console` allowed.
  *
  * @type {import("eslint").Linter.Config[]}
  */
@@ -20,7 +19,7 @@ const node = [
       parserOptions: babelJsParserOptions,
     },
     rules: {
-      ...babelNodeGuardrailRules,
+      ...nodeGuardrailRules,
     },
   },
   {
@@ -30,7 +29,7 @@ const node = [
       parserOptions: babelTypescriptParserOptions,
     },
     rules: {
-      ...babelNodeGuardrailRules,
+      ...nodeGuardrailRules,
     },
   },
   {
@@ -40,7 +39,7 @@ const node = [
       parserOptions: babelTsxParserOptions,
     },
     rules: {
-      ...babelNodeGuardrailRules,
+      ...nodeGuardrailRules,
     },
   },
 ];

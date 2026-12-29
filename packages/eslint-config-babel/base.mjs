@@ -1,10 +1,10 @@
 import babelParser from "@babel/eslint-parser";
 import { babelTsxParserOptions, babelTypescriptParserOptions } from "./babel-parser.mjs";
-import { babelGuardrailRules } from "./rules.mjs";
+import { guardrailRules } from "./rules.mjs";
 
 /**
  * TypeScript guardrails that never import `typescript-eslint`.
- * Use this entry in TypeScript 7 repos with a plain `"typescript"` install.
+ * Use this package in TypeScript 7 repos with a plain `"typescript"` install.
  *
  * @type {import("eslint").Linter.Config[]}
  */
@@ -16,7 +16,7 @@ const base = [
       parserOptions: babelTypescriptParserOptions,
     },
     rules: {
-      ...babelGuardrailRules,
+      ...guardrailRules,
     },
   },
   {
@@ -26,7 +26,7 @@ const base = [
       parserOptions: babelTsxParserOptions,
     },
     rules: {
-      ...babelGuardrailRules,
+      ...guardrailRules,
     },
   },
 ];

@@ -6,11 +6,12 @@ This is a pnpm + Turborepo workspace of packages only. Consumers install from Gi
 
 ## Packages
 
-| Package                       | Entry points                                                                           |
-| ----------------------------- | -------------------------------------------------------------------------------------- |
-| `@philcon93/eslint-config`    | `.` / `./base`, `./react`, `./node`, `./babel` (`base`, `react`, `node`, `withParser`) |
-| `@philcon93/stylelint-config` | `.` default Stylelint config                                                           |
-| `@philcon93/guardrails`       | `guardrails` bin: `check-authors`, `install-hooks`, `repeat`, `screenshots`            |
+| Package                          | Entry points                                                                |
+| -------------------------------- | --------------------------------------------------------------------------- |
+| `@philcon93/eslint-config`       | `.` / `./base`, `./react`, `./node`, plus `withParser` from the root export |
+| `@philcon93/eslint-config-babel` | `.` / `./base`, `./react`, `./node`, plus `withParser` from the root export |
+| `@philcon93/stylelint-config`    | `.` default Stylelint config                                                |
+| `@philcon93/guardrails`          | `guardrails` bin: `check-authors`, `install-hooks`, `repeat`, `screenshots` |
 
 `packages/tsconfig` is omitted. Product-template's `packages/config` tsconfigs assume React JSX, DOM libs, `noEmit`, and a `src/` library layout. Next.js apps, Vite apps and Node scripts each need different compiler options, so those files are not generic enough to share.
 
@@ -59,9 +60,9 @@ export default defineConfig([
 ]);
 ```
 
-TypeScript 5/6 repos keep the default entry points above. Those configs load `typescript-eslint`, which uses the JavaScript TypeScript compiler API.
+TypeScript 5/6 repos keep `@philcon93/eslint-config`. Those configs load `typescript-eslint`, which uses the JavaScript TypeScript compiler API. Existing `./react` and `./node` imports stay the same.
 
-TypeScript 7 repos should use the Babel entry. It skips `typescript-eslint`, defaults to `@babel/eslint-parser`, and enforces the same bans. Install TypeScript 7 as `"typescript": "^7.1.2"`.
+TypeScript 7 repos should install `@philcon93/eslint-config-babel`. That package never depends on `typescript-eslint`, defaults to `@babel/eslint-parser`, and enforces the same bans. Keep a plain `"typescript": "^7.1.2"` dependency.
 
 ```json
 {
@@ -70,7 +71,7 @@ TypeScript 7 repos should use the Babel entry. It skips `typescript-eslint`, def
     "@babel/eslint-parser": "^8.1.8",
     "@babel/preset-react": "^8.1.5",
     "@babel/preset-typescript": "^8.1.8",
-    "@philcon93/eslint-config": "github:philcon93/dev-config#v0.1.1&path:packages/eslint-config",
+    "@philcon93/eslint-config-babel": "github:philcon93/dev-config#v0.1.1&path:packages/eslint-config-babel",
     "eslint": "^9.38.0",
     "typescript": "^7.1.2"
   }
@@ -82,7 +83,7 @@ Until `v0.1.1` is tagged, pin `feat/ts7-eslint-entrypoint` or a commit instead o
 ```js
 // eslint.config.mjs
 import { defineConfig, globalIgnores } from "eslint/config";
-import { node, react } from "@philcon93/eslint-config/babel";
+import { node, react } from "@philcon93/eslint-config-babel";
 
 export default defineConfig([
   ...react,
@@ -94,9 +95,7 @@ export default defineConfig([
 ]);
 ```
 
-`withParser` is also exported from `@philcon93/eslint-config/babel` if a repo needs to swap the parser. The default `.` / `./react` / `./node` exports keep loading `typescript-eslint` so existing TypeScript 5/6 consumers stay compatible.
-
-`typescript-eslint` stays a regular dependency, so TypeScript 5/6 consumers keep working with the same install they already have. The package also depends on TypeScript `>=6.0.2 <6.1.0`. That nested compiler satisfies `typescript-eslint`'s peer range when a consumer's own `typescript` is 7, which keeps `pnpm install` free of unmet `typescript` peers. A TypeScript 7 repo's `tsc` still runs TypeScript 7. `optionalDependencies` still installs `typescript-eslint` and still reports those peer issues. An optional peer leaves TypeScript 5/6 consumers to add `typescript-eslint` themselves.
+`withParser` is also exported from `@philcon93/eslint-config-babel` if a repo needs to swap the parser.
 
 The configs ban leftover `console.log` (scripts may log), `as never`, `as unknown as`, angle-bracket assertions, and invalid JSX nesting.
 

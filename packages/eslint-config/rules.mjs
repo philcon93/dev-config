@@ -6,7 +6,9 @@
  * style (`as` vs angle brackets). It does not single out `never`.
  * Product-template allows ordinary assertions such as `as string`.
  */
-const restrictedSyntaxSelectors = [
+/** @type {import("eslint").Linter.RuleEntry} */
+export const restrictedSyntax = [
+  "error",
   {
     selector: "TSAsExpression[typeAnnotation.type='TSNeverKeyword']",
     message: "Do not use `as never` assertions.",
@@ -27,26 +29,6 @@ const restrictedSyntaxSelectors = [
   },
 ];
 
-/** @type {import("eslint").Linter.RuleEntry} */
-export const restrictedSyntax = ["error", ...restrictedSyntaxSelectors];
-
-/**
- * Angle-bracket assertions (`<T>value`) without `@typescript-eslint`.
- * The Babel / TypeScript 7 entry uses this because it never loads
- * `typescript-eslint`.
- */
-const angleBracketAssertionSelector = {
-  selector: "TSTypeAssertion",
-  message: "Do not use angle-bracket type assertions. Use `as` syntax instead.",
-};
-
-/** @type {import("eslint").Linter.RuleEntry} */
-export const babelRestrictedSyntax = [
-  "error",
-  ...restrictedSyntaxSelectors,
-  angleBracketAssertionSelector,
-];
-
 /** @type {Record<string, import("eslint").Linter.RuleEntry>} */
 export const guardrailRules = {
   "no-console": ["error", { allow: ["warn", "error"] }],
@@ -57,17 +39,5 @@ export const guardrailRules = {
 /** @type {Record<string, import("eslint").Linter.RuleEntry>} */
 export const nodeGuardrailRules = {
   ...guardrailRules,
-  "no-console": "off",
-};
-
-/** @type {Record<string, import("eslint").Linter.RuleEntry>} */
-export const babelGuardrailRules = {
-  "no-console": ["error", { allow: ["warn", "error"] }],
-  "no-restricted-syntax": babelRestrictedSyntax,
-};
-
-/** @type {Record<string, import("eslint").Linter.RuleEntry>} */
-export const babelNodeGuardrailRules = {
-  ...babelGuardrailRules,
   "no-console": "off",
 };

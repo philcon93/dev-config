@@ -1,8 +1,8 @@
 import validateJsxNesting from "eslint-plugin-validate-jsx-nesting";
-import { base } from "./babel-base.mjs";
+import { base } from "./base.mjs";
 
 /**
- * TypeScript + React guardrails for the Babel entry, including invalid DOM nesting.
+ * TypeScript + React guardrails, including invalid DOM nesting.
  *
  * @type {import("eslint").Linter.Config[]}
  */

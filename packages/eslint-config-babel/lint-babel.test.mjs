@@ -4,12 +4,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { ESLint } from "eslint";
 import { describe, expect, it } from "vitest";
-import defaultExport, {
-  base as defaultBase,
-  node as defaultNode,
-  react as defaultReact,
-} from "./index.mjs";
-import { base, node, react, withParser } from "./babel.mjs";
+import { base, node, react, withParser } from "./index.mjs";
 
 const PACKAGE_ROOT = dirname(fileURLToPath(import.meta.url));
 const FIXTURES = join(PACKAGE_ROOT, "lint-fixtures");
@@ -69,7 +64,7 @@ function localImportGraph(entryFile) {
   return seen;
 }
 
-describe("Babel / TypeScript 7 entry", () => {
+describe("Babel / TypeScript 7 package", () => {
   it("flags `as never` with no-restricted-syntax", async () => {
     const result = await lintFixture(reactLinter, "as-never.bad.ts");
     expect(ruleIds(result)).toContain("no-restricted-syntax");
@@ -166,17 +161,17 @@ describe("Babel / TypeScript 7 entry", () => {
     expect(result.warningCount).toBe(0);
   });
 
-  it("does not enable jsx-nesting on the Babel base config", async () => {
+  it("does not enable jsx-nesting on the base config", async () => {
     const result = await lintFixture(baseLinter, "jsx-nesting.bad.tsx");
     expect(ruleIds(result)).not.toContain("validate-jsx-nesting/no-invalid-jsx-nesting");
   });
 
-  it("allows console.log in Babel node scripts", async () => {
+  it("allows console.log in node scripts", async () => {
     const result = await lintFixture(nodeLinter, "console-log.script.mjs");
     expect(result.errorCount).toBe(0);
   });
 
-  it("still bans `as never` in Babel node TypeScript scripts", async () => {
+  it("still bans `as never` in node TypeScript scripts", async () => {
     const result = await lintFixture(nodeLinter, "as-never.bad.ts");
     expect(ruleIds(result)).toContain("no-restricted-syntax");
   });
@@ -187,8 +182,8 @@ describe("Babel / TypeScript 7 entry", () => {
     }
   });
 
-  it("never imports typescript-eslint from the Babel entry graph", () => {
-    const files = localImportGraph(join(PACKAGE_ROOT, "babel.mjs"));
+  it("never imports typescript-eslint from the package graph", () => {
+    const files = localImportGraph(join(PACKAGE_ROOT, "index.mjs"));
     for (const file of files) {
       const source = readFileSync(file, "utf8");
       expect(source, file).not.toMatch(
@@ -198,17 +193,17 @@ describe("Babel / TypeScript 7 entry", () => {
   });
 
   it("loads in a fresh Node process without importing typescript-eslint", () => {
-    const fileEntry = pathToFileURL(join(PACKAGE_ROOT, "babel.mjs")).href;
+    const fileEntry = pathToFileURL(join(PACKAGE_ROOT, "index.mjs")).href;
     const loader = `
       export async function resolve(specifier, context, next) {
         if (specifier === "typescript-eslint" || specifier.startsWith("typescript-eslint/") || specifier.startsWith("@typescript-eslint/")) {
-          throw new Error("Babel entry imported " + specifier);
+          throw new Error("Babel package imported " + specifier);
         }
         return next(specifier, context);
       }
     `;
     const loaderUrl = `data:text/javascript,${encodeURIComponent(loader)}`;
-    for (const specifier of ["@philcon93/eslint-config/babel", fileEntry]) {
+    for (const specifier of ["@philcon93/eslint-config-babel", fileEntry]) {
       const script = `
         import { register } from "node:module";
         register(${JSON.stringify(loaderUrl)});
@@ -222,22 +217,7 @@ describe("Babel / TypeScript 7 entry", () => {
     }
   });
 
-  it("keeps withParser available on the Babel entry", () => {
+  it("keeps withParser available", () => {
     expect(typeof withParser).toBe("function");
-  });
-});
-
-describe("existing typescript-eslint exports stay backwards compatible", () => {
-  it("still flags angle-bracket assertions with consistent-type-assertions", async () => {
-    const linter = createLinter(defaultReact);
-    const result = await lintFixture(linter, "angle-bracket.bad.ts");
-    expect(ruleIds(result)).toContain("@typescript-eslint/consistent-type-assertions");
-  });
-
-  it("still registers the typescript-eslint plugin on the default configs", () => {
-    expect(defaultExport[0]?.plugins?.["@typescript-eslint"]).toBeDefined();
-    expect(defaultBase[0]?.plugins?.["@typescript-eslint"]).toBeDefined();
-    expect(defaultReact[0]?.plugins?.["@typescript-eslint"]).toBeDefined();
-    expect(defaultNode[0]?.plugins?.["@typescript-eslint"]).toBeDefined();
   });
 });
