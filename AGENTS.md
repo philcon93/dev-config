@@ -6,7 +6,8 @@ This repo publishes shared guardrails for philcon93 projects. It is a pnpm + Tur
 
 | Path                           | What it is                                                            |
 | ------------------------------ | --------------------------------------------------------------------- |
-| `packages/eslint-config`       | `@philcon93/eslint-config` flat ESLint configs                        |
+| `packages/eslint-config`       | `@philcon93/eslint-config` flat ESLint configs for TypeScript 5/6     |
+| `packages/eslint-config-babel` | `@philcon93/eslint-config-babel` Babel configs for TypeScript 7       |
 | `packages/stylelint-config`    | `@philcon93/stylelint-config` Stylelint rules                         |
 | `packages/guardrails`          | `@philcon93/guardrails` CLI: author check, hooks, repeat, screenshots |
 | `.github/workflows/checks.yml` | Reusable CI workflow consumers call                                   |

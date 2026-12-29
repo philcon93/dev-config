@@ -6,11 +6,12 @@ This is a pnpm + Turborepo workspace of packages only. Consumers install from Gi
 
 ## Packages
 
-| Package                       | Entry points                                                                |
-| ----------------------------- | --------------------------------------------------------------------------- |
-| `@philcon93/eslint-config`    | `.` / `./base`, `./react`, `./node`, plus `withParser` from the root export |
-| `@philcon93/stylelint-config` | `.` default Stylelint config                                                |
-| `@philcon93/guardrails`       | `guardrails` bin: `check-authors`, `install-hooks`, `repeat`, `screenshots` |
+| Package                          | Entry points                                                                |
+| -------------------------------- | --------------------------------------------------------------------------- |
+| `@philcon93/eslint-config`       | `.` / `./base`, `./react`, `./node`, plus `withParser` from the root export |
+| `@philcon93/eslint-config-babel` | `.` / `./base`, `./react`, `./node`, plus `withParser` from the root export |
+| `@philcon93/stylelint-config`    | `.` default Stylelint config                                                |
+| `@philcon93/guardrails`          | `guardrails` bin: `check-authors`, `install-hooks`, `repeat`, `screenshots` |
 
 `packages/tsconfig` is omitted. Product-template's `packages/config` tsconfigs assume React JSX, DOM libs, `noEmit`, and a `src/` library layout. Next.js apps, Vite apps and Node scripts each need different compiler options, so those files are not generic enough to share.
 
@@ -59,22 +60,42 @@ export default defineConfig([
 ]);
 ```
 
-TypeScript 7 repos that cannot use typescript-eslint's parser can swap in Babel:
+TypeScript 5/6 repos keep `@philcon93/eslint-config`. Those configs load `typescript-eslint`, which uses the JavaScript TypeScript compiler API. Existing `./react` and `./node` imports stay the same.
+
+TypeScript 7 repos should install `@philcon93/eslint-config-babel`. That package never depends on `typescript-eslint`, defaults to `@babel/eslint-parser`, and enforces the same bans. Keep a plain `"typescript": "^7.1.2"` dependency.
+
+```json
+{
+  "devDependencies": {
+    "@babel/core": "^8.1.9",
+    "@babel/eslint-parser": "^8.1.8",
+    "@babel/preset-react": "^8.1.5",
+    "@babel/preset-typescript": "^8.1.8",
+    "@philcon93/eslint-config-babel": "github:philcon93/dev-config#v0.1.1&path:packages/eslint-config-babel",
+    "eslint": "^9.38.0",
+    "typescript": "^7.1.2"
+  }
+}
+```
+
+Until `v0.1.1` is tagged, pin `feat/ts7-eslint-entrypoint` or a commit instead of the tag.
 
 ```js
-import babelParser from "@babel/eslint-parser";
-import { defineConfig } from "eslint/config";
-import { react, withParser } from "@philcon93/eslint-config";
+// eslint.config.mjs
+import { defineConfig, globalIgnores } from "eslint/config";
+import { node, react } from "@philcon93/eslint-config-babel";
 
-export default defineConfig(
-  withParser(react, babelParser, {
-    requireConfigFile: false,
-    babelOptions: {
-      presets: ["@babel/preset-typescript", "@babel/preset-react"],
-    },
-  }),
-);
+export default defineConfig([
+  ...react,
+  {
+    files: ["scripts/**/*.{js,mjs}"],
+    ...node[0],
+  },
+  globalIgnores(["dist/**", "node_modules/**", "screenshots/**"]),
+]);
 ```
+
+`withParser` is also exported from `@philcon93/eslint-config-babel` if a repo needs to swap the parser.
 
 The configs ban leftover `console.log` (scripts may log), `as never`, `as unknown as`, angle-bracket assertions, and invalid JSX nesting.
 
