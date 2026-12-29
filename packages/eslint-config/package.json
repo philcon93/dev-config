@@ -1,19 +1,25 @@
 {
   "name": "@philcon93/eslint-config",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Shared ESLint flat configs and guardrail rules for philcon93 repos.",
   "type": "module",
   "exports": {
     ".": "./index.mjs",
     "./base": "./base.mjs",
     "./react": "./react.mjs",
-    "./node": "./node.mjs"
+    "./node": "./node.mjs",
+    "./babel": "./babel.mjs"
   },
   "files": [
     "index.mjs",
     "base.mjs",
     "react.mjs",
     "node.mjs",
+    "babel.mjs",
+    "babel-base.mjs",
+    "babel-react.mjs",
+    "babel-node.mjs",
+    "babel-parser.mjs",
     "rules.mjs",
     "parser.mjs",
     "plugin.d.ts",
@@ -23,14 +29,33 @@
     "lint": "eslint . --ignore-pattern lint-fixtures",
     "typecheck": "tsc --noEmit -p ../../tsconfig.json",
     "test": "vitest run",
-    "build": "node --check index.mjs && node --check base.mjs && node --check react.mjs && node --check node.mjs && node --check rules.mjs && node --check parser.mjs"
+    "build": "node --check index.mjs && node --check base.mjs && node --check react.mjs && node --check node.mjs && node --check babel.mjs && node --check babel-base.mjs && node --check babel-react.mjs && node --check babel-node.mjs && node --check babel-parser.mjs && node --check rules.mjs && node --check parser.mjs"
   },
   "dependencies": {
     "eslint-plugin-validate-jsx-nesting": "^0.1.1",
+    "typescript": ">=6.0.2 <6.1.0",
     "typescript-eslint": "^8.77.0"
   },
   "peerDependencies": {
+    "@babel/core": "^8",
+    "@babel/eslint-parser": "^8",
+    "@babel/preset-react": "^8",
+    "@babel/preset-typescript": "^8",
     "eslint": "^9"
+  },
+  "peerDependenciesMeta": {
+    "@babel/core": {
+      "optional": true
+    },
+    "@babel/eslint-parser": {
+      "optional": true
+    },
+    "@babel/preset-react": {
+      "optional": true
+    },
+    "@babel/preset-typescript": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@babel/core": "^8.1.9",

@@ -6,11 +6,11 @@ This is a pnpm + Turborepo workspace of packages only. Consumers install from Gi
 
 ## Packages
 
-| Package                       | Entry points                                                                |
-| ----------------------------- | --------------------------------------------------------------------------- |
-| `@philcon93/eslint-config`    | `.` / `./base`, `./react`, `./node`, plus `withParser` from the root export |
-| `@philcon93/stylelint-config` | `.` default Stylelint config                                                |
-| `@philcon93/guardrails`       | `guardrails` bin: `check-authors`, `install-hooks`, `repeat`, `screenshots` |
+| Package                       | Entry points                                                                           |
+| ----------------------------- | -------------------------------------------------------------------------------------- |
+| `@philcon93/eslint-config`    | `.` / `./base`, `./react`, `./node`, `./babel` (`base`, `react`, `node`, `withParser`) |
+| `@philcon93/stylelint-config` | `.` default Stylelint config                                                           |
+| `@philcon93/guardrails`       | `guardrails` bin: `check-authors`, `install-hooks`, `repeat`, `screenshots`            |
 
 `packages/tsconfig` is omitted. Product-template's `packages/config` tsconfigs assume React JSX, DOM libs, `noEmit`, and a `src/` library layout. Next.js apps, Vite apps and Node scripts each need different compiler options, so those files are not generic enough to share.
 
@@ -59,22 +59,44 @@ export default defineConfig([
 ]);
 ```
 
-TypeScript 7 repos that cannot use typescript-eslint's parser can swap in Babel:
+TypeScript 5/6 repos keep the default entry points above. Those configs load `typescript-eslint`, which uses the JavaScript TypeScript compiler API.
+
+TypeScript 7 repos should use the Babel entry. It skips `typescript-eslint`, defaults to `@babel/eslint-parser`, and enforces the same bans. Install TypeScript 7 as `"typescript": "^7.1.2"`.
+
+```json
+{
+  "devDependencies": {
+    "@babel/core": "^8.1.9",
+    "@babel/eslint-parser": "^8.1.8",
+    "@babel/preset-react": "^8.1.5",
+    "@babel/preset-typescript": "^8.1.8",
+    "@philcon93/eslint-config": "github:philcon93/dev-config#v0.1.1&path:packages/eslint-config",
+    "eslint": "^9.38.0",
+    "typescript": "^7.1.2"
+  }
+}
+```
+
+Until `v0.1.1` is tagged, pin `feat/ts7-eslint-entrypoint` or a commit instead of the tag.
 
 ```js
-import babelParser from "@babel/eslint-parser";
-import { defineConfig } from "eslint/config";
-import { react, withParser } from "@philcon93/eslint-config";
+// eslint.config.mjs
+import { defineConfig, globalIgnores } from "eslint/config";
+import { node, react } from "@philcon93/eslint-config/babel";
 
-export default defineConfig(
-  withParser(react, babelParser, {
-    requireConfigFile: false,
-    babelOptions: {
-      presets: ["@babel/preset-typescript", "@babel/preset-react"],
-    },
-  }),
-);
+export default defineConfig([
+  ...react,
+  {
+    files: ["scripts/**/*.{js,mjs}"],
+    ...node[0],
+  },
+  globalIgnores(["dist/**", "node_modules/**", "screenshots/**"]),
+]);
 ```
+
+`withParser` is also exported from `@philcon93/eslint-config/babel` if a repo needs to swap the parser. The default `.` / `./react` / `./node` exports keep loading `typescript-eslint` so existing TypeScript 5/6 consumers stay compatible.
+
+`typescript-eslint` stays a regular dependency, so TypeScript 5/6 consumers keep working with the same install they already have. The package also depends on TypeScript `>=6.0.2 <6.1.0`. That nested compiler satisfies `typescript-eslint`'s peer range when a consumer's own `typescript` is 7, which keeps `pnpm install` free of unmet `typescript` peers. A TypeScript 7 repo's `tsc` still runs TypeScript 7. `optionalDependencies` still installs `typescript-eslint` and still reports those peer issues. An optional peer leaves TypeScript 5/6 consumers to add `typescript-eslint` themselves.
 
 The configs ban leftover `console.log` (scripts may log), `as never`, `as unknown as`, angle-bracket assertions, and invalid JSX nesting.
 

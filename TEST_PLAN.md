@@ -1,6 +1,6 @@
 # Test plan: shared guardrails
 
-Junior engineers should implement these tests on a branch from `feat/shared-guardrails`. Do not change guardrail behaviour unless a test shows it is wrong.
+Junior engineers should implement these tests on a branch from `feat/ts7-eslint-entrypoint`. Do not change guardrail behaviour unless a test shows it is wrong.
 
 Existing package tests already cover the product-template fixtures and the ported author-check cases. The cases below are the extra edge coverage to add.
 
@@ -32,6 +32,39 @@ Lint each snippet with `@philcon93/eslint-config/react` unless the case says oth
 | Valid nesting stays clean                   | matching good fixture                  | 0 errors                                                 |
 | `<p>` inside `<p>`                          | nested paragraphs                      | jsx-nesting rule                                         |
 | Base config does not enable jsx-nesting     | bad JSX fixture with `./base` only     | jsx-nesting rule is absent                               |
+
+## 1b. Babel / TypeScript 7 entry (`@philcon93/eslint-config/babel`)
+
+Lint each snippet with the `react` export from `@philcon93/eslint-config/babel` unless the case says otherwise. This entry must never import `typescript-eslint`.
+
+| Case                                                  | Snippet                                                                  | Expected                                                                                                            |
+| ----------------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| `as never` fires                                      | `const value = input as never`                                           | `no-restricted-syntax`, message includes `as never`                                                                 |
+| `as never` angle brackets                             | `const value = <never>input`                                             | `no-restricted-syntax`                                                                                              |
+| Nested `as never`                                     | `foo(input as never)`                                                    | `no-restricted-syntax`                                                                                              |
+| Ordinary assertion stays clean                        | `const value = input as string`                                          | 0 errors                                                                                                            |
+| `as const` stays clean                                | `const value = "x" as const`                                             | 0 errors                                                                                                            |
+| `as unknown as` fires                                 | `input as unknown as string`                                             | `no-restricted-syntax`, message includes `as unknown as`                                                            |
+| `as unknown as` with extra spaces                     | `input as unknown  as  string`                                           | still fires                                                                                                         |
+| `as unknown as` with newlines around `as`             | `input as\\n  unknown as\\n  string`                                     | still fires                                                                                                         |
+| Single `as unknown` stays clean                       | `input as unknown`                                                       | 0 errors                                                                                                            |
+| Angle-bracket assertion                               | `<string>input` in a `.ts` file                                          | `no-restricted-syntax`, message includes `angle-bracket`; `@typescript-eslint/consistent-type-assertions` is absent |
+| `console.log` fires                                   | `console.log("debug")`                                                   | `no-console`                                                                                                        |
+| `console.info` fires                                  | `console.info("debug")`                                                  | `no-console`                                                                                                        |
+| `console.error` / `console.warn` stay clean           | matching good fixture                                                    | 0 errors                                                                                                            |
+| Node config allows `console.log`                      | `console-log.script.mjs` with Babel `node`                               | 0 errors                                                                                                            |
+| Node config still bans `as never`                     | `as-never.bad.ts` with Babel `node`                                      | `no-restricted-syntax`                                                                                              |
+| Invalid nesting fires                                 | `<div>` inside `<p>`                                                     | `validate-jsx-nesting/no-invalid-jsx-nesting`                                                                       |
+| Valid nesting stays clean                             | matching good fixture                                                    | 0 errors                                                                                                            |
+| `<p>` inside `<p>`                                    | nested paragraphs                                                        | jsx-nesting rule                                                                                                    |
+| Babel base does not enable jsx-nesting                | bad JSX fixture with Babel `base` only                                   | jsx-nesting rule is absent                                                                                          |
+| Clean TSX passes                                      | valid component with `as string`                                         | 0 errors                                                                                                            |
+| Loading `./babel` does not import `typescript-eslint` | `await import("@philcon93/eslint-config/babel")` in a fresh Node process | no `typescript-eslint` or `@typescript-eslint/*` specifier is resolved                                              |
+| Babel configs do not register `@typescript-eslint`    | inspect `base` / `react` / `node` from `./babel`                         | plugin is absent                                                                                                    |
+| Default `./react` stays backwards compatible          | `angle-bracket.bad.ts` with `@philcon93/eslint-config/react`             | still `@typescript-eslint/consistent-type-assertions`                                                               |
+| Default configs still register `@typescript-eslint`   | inspect `.` / `./base` / `./react` / `./node`                            | plugin is present                                                                                                   |
+| TypeScript 7 install is clean                         | throwaway consumer with only `"typescript": "^7.1.2"`                    | `pnpm install` reports no unmet `typescript` peers; `tsc --version` is 7.x                                          |
+| TypeScript 5 install still works                      | throwaway consumer with `"typescript": "^5"` and default `./react`       | `as never` still fires; no extra `typescript-eslint` install is required                                            |
 
 ## 2. Parser override
 
@@ -117,5 +150,5 @@ Quote the specifier. Confirm the lockfile records the subdirectory `path`.
 ## Out of scope
 
 - Changing product-template or portal-shader
-- Tagging `v0.1.0`
+- Tagging `v0.1.0` or `v0.1.1`
 - npm publish
