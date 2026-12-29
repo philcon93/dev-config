@@ -1,0 +1,45 @@
+#!/usr/bin/env node
+import { runCheckAuthors } from "../src/check-authors.mjs";
+import { runInstallHooks } from "../src/install-hooks.mjs";
+import { runRepeat } from "../src/repeat.mjs";
+import { runScreenshots } from "../src/screenshots.mjs";
+
+function printHelp() {
+  process.stdout.write(`Shared guardrails CLI
+
+  guardrails check-authors [--range A..B | --pre-push | --commits SHA...]
+  guardrails install-hooks
+  guardrails repeat [count] [pnpm-script] [-- extra args]
+  guardrails screenshots
+`);
+}
+
+async function main() {
+  const argv = process.argv.slice(2);
+  const command = argv[0];
+  if (!command || command === "--help" || command === "-h") {
+    printHelp();
+    process.exit(command ? 0 : 1);
+  }
+
+  try {
+    if (command === "check-authors") {
+      process.exit(runCheckAuthors(argv.slice(1)));
+    }
+    if (command === "install-hooks") {
+      process.exit(runInstallHooks());
+    }
+    if (command === "repeat") {
+      process.exit(runRepeat(argv.slice(1)));
+    }
+    if (command === "screenshots") {
+      process.exit(await runScreenshots());
+    }
+    throw new Error(`Unknown command: ${command}`);
+  } catch (error) {
+    process.stderr.write(`${error instanceof Error ? error.message : error}\n`);
+    process.exit(1);
+  }
+}
+
+await main();

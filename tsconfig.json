@@ -1,0 +1,27 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "allowJs": true,
+    "checkJs": true,
+    "maxNodeModuleJsDepth": 0,
+    "types": ["node"]
+  },
+  "include": ["packages/**/*.mjs", "packages/**/*.d.ts", "scripts/**/*.mjs"],
+  "exclude": [
+    "**/node_modules/**",
+    "**/lint-fixtures/**",
+    "**/*.test.mjs",
+    "**/eslint.config.mjs",
+    "**/vitest.config.mjs"
+  ]
+}
