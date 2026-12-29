@@ -84,4 +84,9 @@ describe("reusable workflow inputs", () => {
   it("checks out with fetch-depth 0", () => {
     expect(WORKFLOW).toMatch(/uses: actions\/checkout@v4\n\s+with:\n\s+fetch-depth: 0/);
   });
+
+  it("runs pnpm check, which consumers use as the format:check gate", () => {
+    expect(WORKFLOW).toMatch(/run: pnpm check/);
+    expect(WORKFLOW).toMatch(/format:check/);
+  });
 });

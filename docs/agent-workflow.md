@@ -10,7 +10,7 @@ From the repo root:
 pnpm check
 ```
 
-That runs lint, typecheck, unit tests and build through Turborepo. CI calls the reusable workflow in `.github/workflows/checks.yml`.
+That runs lint, typecheck, unit tests and build through Turborepo, then `format:check` (`prettier --check .`). CI calls the reusable workflow in `.github/workflows/checks.yml`, which runs the same `pnpm check`.
 
 ## Flaky suites
 

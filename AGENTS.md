@@ -15,13 +15,14 @@ This repo publishes shared guardrails for philcon93 projects. It is a pnpm + Tur
 
 ## Commands (run from the repo root)
 
-- `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`
-- `pnpm check` runs lint, typecheck, unit tests and build
+- `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm format:check`
+- `pnpm check` runs lint, typecheck, unit tests, build and `format:check` (`prettier --check .`)
 - Agent verification: [docs/agent-workflow.md](docs/agent-workflow.md)
+- Consumer adoption: [docs/adopting.md](docs/adopting.md)
 
 ## Definition of done
 
-Lint, typecheck, unit tests and build all pass. New behaviour has tests. The PR description explains what changed and how a consumer installs the packages.
+Lint, typecheck, unit tests, build and `format:check` all pass. New behaviour has tests. The PR description explains what changed and how a consumer installs the packages.
 
 ## Distribution
 

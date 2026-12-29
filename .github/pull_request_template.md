@@ -4,6 +4,11 @@
 
 ## Automated checks
 
-- [ ] `pnpm check` passed
+- [ ] `pnpm check` passed (includes `format:check`)
 
 <!-- Paste the `pnpm check` result, or note the CI run. -->
+
+## Checks for Phil on the preview
+
+- [ ] UI at 390px
+- [ ] UI at desktop width
