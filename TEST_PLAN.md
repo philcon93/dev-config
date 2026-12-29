@@ -10,26 +10,28 @@ Keep lint fixtures out of the default `pnpm lint` run.
 
 Lint each snippet with `@philcon93/eslint-config/react` unless the case says otherwise.
 
-| Case                                         | Snippet                                | Expected                                                 |
-| -------------------------------------------- | -------------------------------------- | -------------------------------------------------------- |
-| `as never` fires                             | `const value = input as never`         | `no-restricted-syntax`, message includes `as never`      |
-| `as never` angle brackets                    | `const value = <never>input`           | `no-restricted-syntax`                                   |
-| Ordinary assertion stays clean               | `const value = input as string`        | 0 errors                                                 |
-| `as const` stays clean                       | `const value = "x" as const`           | 0 errors                                                 |
-| Nested `as never`                            | `foo(input as never)`                  | `no-restricted-syntax`                                   |
-| `as unknown as` fires                        | `input as unknown as string`           | `no-restricted-syntax`, message includes `as unknown as` |
-| `as unknown as` with extra spaces / newlines | `input as unknown\n as string`         | still fires                                              |
-| Single `as unknown` stays clean              | `input as unknown`                     | 0 errors from the `as unknown as` selector               |
-| Angle-bracket assertion                      | `<string>input` in a `.ts` file        | `@typescript-eslint/consistent-type-assertions`          |
-| `console.log` fires                          | `console.log("debug")`                 | `no-console`                                             |
-| `console.info` fires                         | `console.info("debug")`                | `no-console`                                             |
-| `console.error` / `console.warn` stay clean  | matching good fixture                  | 0 errors                                                 |
-| Node config allows `console.log`             | `console-log.script.mjs` with `./node` | 0 errors                                                 |
-| Node config still bans `as never`            | `as-never.bad.ts` with `./node`        | `no-restricted-syntax`                                   |
-| Invalid nesting fires                        | `<div>` inside `<p>`                   | `validate-jsx-nesting/no-invalid-jsx-nesting`            |
-| Valid nesting stays clean                    | matching good fixture                  | 0 errors                                                 |
-| `<p>` inside `<p>`                           | nested paragraphs                      | jsx-nesting rule                                         |
-| Base config does not enable jsx-nesting      | bad JSX fixture with `./base` only     | jsx-nesting rule is absent                               |
+| Case                                        | Snippet                                | Expected                                                 |
+| ------------------------------------------- | -------------------------------------- | -------------------------------------------------------- |
+| `as never` fires                            | `const value = input as never`         | `no-restricted-syntax`, message includes `as never`      |
+| `as never` angle brackets                   | `const value = <never>input`           | `no-restricted-syntax`                                   |
+| Ordinary assertion stays clean              | `const value = input as string`        | 0 errors                                                 |
+| `as const` stays clean                      | `const value = "x" as const`           | 0 errors                                                 |
+| Nested `as never`                           | `foo(input as never)`                  | `no-restricted-syntax`                                   |
+| `as unknown as` fires                       | `input as unknown as string`           | `no-restricted-syntax`, message includes `as unknown as` |
+| `as unknown as` with extra spaces           | `input as unknown  as  string`         | still fires                                              |
+| `as unknown as` with newlines around `as`   | `input as\\n  unknown as\\n  string`   | still fires                                              |
+| `as unknown as` split after `unknown`       | `input as unknown\\n as string`        | parse error (ASI); lint still fails                      |
+| Single `as unknown` stays clean             | `input as unknown`                     | 0 errors from the `as unknown as` selector               |
+| Angle-bracket assertion                     | `<string>input` in a `.ts` file        | `@typescript-eslint/consistent-type-assertions`          |
+| `console.log` fires                         | `console.log("debug")`                 | `no-console`                                             |
+| `console.info` fires                        | `console.info("debug")`                | `no-console`                                             |
+| `console.error` / `console.warn` stay clean | matching good fixture                  | 0 errors                                                 |
+| Node config allows `console.log`            | `console-log.script.mjs` with `./node` | 0 errors                                                 |
+| Node config still bans `as never`           | `as-never.bad.ts` with `./node`        | `no-restricted-syntax`                                   |
+| Invalid nesting fires                       | `<div>` inside `<p>`                   | `validate-jsx-nesting/no-invalid-jsx-nesting`            |
+| Valid nesting stays clean                   | matching good fixture                  | 0 errors                                                 |
+| `<p>` inside `<p>`                          | nested paragraphs                      | jsx-nesting rule                                         |
+| Base config does not enable jsx-nesting     | bad JSX fixture with `./base` only     | jsx-nesting rule is absent                               |
 
 ## 2. Parser override
 

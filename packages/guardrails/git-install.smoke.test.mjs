@@ -2,7 +2,7 @@
  * Opt-in git-install smoke test from TEST_PLAN.md section 8.
  * Needs network access and a pushed branch or tag, so it stays behind
  * GUARDRAILS_GIT_INSTALL_SMOKE=1. Set GUARDRAILS_GIT_INSTALL_REF to the
- * branch, tag, or commit to install (defaults to test/shared-guardrails).
+ * branch, tag, or commit to install (defaults to feat/shared-guardrails).
  */
 import { spawnSync, execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
 const ENABLED = process.env.GUARDRAILS_GIT_INSTALL_SMOKE === "1";
-const INSTALL_REF = process.env.GUARDRAILS_GIT_INSTALL_REF ?? "test/shared-guardrails";
+const INSTALL_REF = process.env.GUARDRAILS_GIT_INSTALL_REF ?? "feat/shared-guardrails";
 const ALLOWED_EMAIL = "13529653+philcon93@users.noreply.github.com";
 const BLOCKED_EMAIL = "agent@example.com";
 
