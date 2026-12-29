@@ -46,4 +46,23 @@ describe("Stylelint guardrail fixtures", () => {
     expect(result.errored).toBe(false);
     expect(result.results[0]?.warnings ?? []).toEqual([]);
   });
+
+  it("does not flag the same selector when each file is linted alone", async () => {
+    const first = await lintCssFixture("same-selector-a.css");
+    const second = await lintCssFixture("same-selector-b.css");
+    expect(first.results[0]?.warnings.map((warning) => warning.rule) ?? []).not.toContain(
+      "no-duplicate-selectors",
+    );
+    expect(second.results[0]?.warnings.map((warning) => warning.rule) ?? []).not.toContain(
+      "no-duplicate-selectors",
+    );
+    expect(first.errored).toBe(false);
+    expect(second.errored).toBe(false);
+  });
+
+  it("keeps the same property in different blocks clean", async () => {
+    const result = await lintCssFixture("duplicate-properties.different-blocks.good.css");
+    expect(result.errored).toBe(false);
+    expect(result.results[0]?.warnings ?? []).toEqual([]);
+  });
 });

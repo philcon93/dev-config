@@ -1,5 +1,5 @@
 import { spawnSync, execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -8,6 +8,7 @@ import { runInstallHooks } from "./src/install-hooks.mjs";
 
 const PACKAGE_ROOT = dirname(fileURLToPath(import.meta.url));
 const CLI = join(PACKAGE_ROOT, "bin/guardrails.mjs");
+const PACKAGED_HOOK = join(PACKAGE_ROOT, "hooks/pre-push");
 const ALLOWED_EMAIL = "13529653+philcon93@users.noreply.github.com";
 const BLOCKED_EMAIL = "agent@example.com";
 const OLDER_MAIN_EMAIL = "philip.connah93@gmail.com";
@@ -91,6 +92,14 @@ function runCli(dir, args, stdin = "") {
   });
 }
 
+function runInstallHooksCli(dir) {
+  return spawnSync(process.execPath, [CLI, "install-hooks"], {
+    cwd: dir,
+    encoding: "utf8",
+    env: gitEnv(),
+  });
+}
+
 function runHook(dir, stdin = "") {
   return spawnSync(join(dir, ".githooks/pre-push"), ["origin", dir], {
     cwd: dir,
@@ -161,6 +170,34 @@ describe("check-authors CLI", () => {
     commit(dir, ALLOWED_EMAIL, "allowed");
     const result = runCli(dir, ["--range", "HEAD"]);
     expect(result.status).toBe(1);
+  });
+
+  it("matches allowed author emails case-insensitively", () => {
+    const dir = createTempRepo({
+      authors: { allowedAuthorEmails: [ALLOWED_EMAIL.toUpperCase()] },
+    });
+    const sha = commit(dir, ALLOWED_EMAIL, "mixed-case allow list");
+    const mixedCaseCommit = commit(dir, ALLOWED_EMAIL.toUpperCase(), "mixed-case author");
+    const allowedResult = runCli(dir, ["--commits", sha]);
+    const mixedResult = runCli(dir, ["--commits", mixedCaseCommit]);
+    expect(allowedResult.status).toBe(0);
+    expect(mixedResult.status).toBe(0);
+  });
+
+  it("checks nothing and exits 0 when --commits has no SHAs", () => {
+    const dir = createTempRepo();
+    commit(dir, BLOCKED_EMAIL, "blocked history");
+    const result = runCli(dir, ["--commits"]);
+    expect(result.status).toBe(0);
+    expect(result.stdout).toMatch(/0 commits/);
+  });
+
+  it("exits 1 for an unknown flag", () => {
+    const dir = createTempRepo();
+    commit(dir, ALLOWED_EMAIL, "allowed");
+    const result = runCli(dir, ["--not-a-real-flag"]);
+    expect(result.status).toBe(1);
+    expect(result.stderr).toMatch(/Unknown argument/);
   });
 
   it("skips merge commits in a range", () => {
@@ -238,12 +275,42 @@ describe("install-hooks and pre-push hook", () => {
     return dir;
   }
 
+  it("writes an executable pre-push hook and sets core.hooksPath on first run", () => {
+    const dir = createTempRepo();
+    commit(dir, ALLOWED_EMAIL, "allowed");
+    const result = runInstallHooksCli(dir);
+    expect(result.status).toBe(0);
+    const hookPath = join(dir, ".githooks/pre-push");
+    expect(readFileSync(hookPath, "utf8")).toBe(readFileSync(PACKAGED_HOOK, "utf8"));
+    expect(statSync(hookPath).mode & 0o111).not.toBe(0);
+    expect(git(dir, ["config", "--get", "core.hooksPath"])).toBe(".githooks");
+  });
+
   it("is idempotent and keeps core.hooksPath at .githooks", () => {
     const dir = createTempRepo();
     commit(dir, ALLOWED_EMAIL, "allowed");
     expect(runInstallHooks({ cwd: dir })).toBe(0);
     expect(runInstallHooks({ cwd: dir })).toBe(0);
     expect(git(dir, ["config", "--get", "core.hooksPath"])).toBe(".githooks");
+  });
+
+  it("restores the packaged hook contents after a local edit", () => {
+    const dir = createTempRepo();
+    commit(dir, ALLOWED_EMAIL, "allowed");
+    expect(runInstallHooksCli(dir).status).toBe(0);
+    const hookPath = join(dir, ".githooks/pre-push");
+    writeFileSync(hookPath, "#!/bin/sh\necho edited\n");
+    expect(runInstallHooksCli(dir).status).toBe(0);
+    expect(readFileSync(hookPath, "utf8")).toBe(readFileSync(PACKAGED_HOOK, "utf8"));
+    expect(statSync(hookPath).mode & 0o111).not.toBe(0);
+  });
+
+  it("exits 1 when run outside a git work tree", () => {
+    const dir = track(mkdtempSync(join(tmpdir(), "guardrails-no-git-")));
+    writeFileSync(join(dir, "package.json"), `${JSON.stringify({ name: "no-git" })}\n`);
+    const result = runInstallHooksCli(dir);
+    expect(result.status).toBe(1);
+    expect(result.stderr).toMatch(/git work tree/);
   });
 
   it("passes a new branch whose unique commits use an allowed author", () => {
