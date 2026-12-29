@@ -1,0 +1,76 @@
+name: Checks
+
+on:
+  workflow_call:
+    inputs:
+      e2e-command:
+        description: Optional command to run after pnpm check, for example `pnpm test:e2e`.
+        type: string
+        required: false
+        default: ""
+      playwright:
+        description: Install Playwright Chromium with OS dependencies before the e2e command.
+        type: boolean
+        required: false
+        default: false
+      screenshots:
+        description: Run `pnpm exec guardrails screenshots` after checks.
+        type: boolean
+        required: false
+        default: false
+      node-version:
+        description: Node.js version for actions/setup-node.
+        type: string
+        required: false
+        default: "24"
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: pnpm
+      - name: Validate workflow inputs
+        env:
+          E2E_COMMAND: ${{ inputs.e2e-command }}
+          PLAYWRIGHT: ${{ inputs.playwright }}
+          SCREENSHOTS: ${{ inputs.screenshots }}
+        run: |
+          set -eu
+          if [ "$PLAYWRIGHT" = "true" ] && [ -z "$E2E_COMMAND" ] && [ "$SCREENSHOTS" != "true" ]; then
+            echo "playwright is true but neither e2e-command nor screenshots is set." >&2
+            exit 1
+          fi
+          if [ -n "$E2E_COMMAND" ] && [ "$PLAYWRIGHT" != "true" ]; then
+            echo "e2e-command is set; pass playwright: true so Chromium is installed." >&2
+            exit 1
+          fi
+      - run: pnpm install --frozen-lockfile
+      - name: Check commit authors
+        if: github.event_name == 'pull_request'
+        run: pnpm exec guardrails check-authors --range "origin/${{ github.base_ref }}..${{ github.event.pull_request.head.sha }}"
+      - run: pnpm check
+      - name: Install Playwright Chromium
+        if: inputs.playwright
+        run: pnpm exec playwright install --with-deps chromium
+      - name: End-to-end tests
+        if: inputs.e2e-command != ''
+        run: ${{ inputs.e2e-command }}
+      - name: Screenshots
+        if: inputs.screenshots
+        run: pnpm exec guardrails screenshots
+      - uses: actions/upload-artifact@v4
+        if: failure() && inputs.e2e-command != ''
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            apps/web/playwright-report
+          retention-days: 7

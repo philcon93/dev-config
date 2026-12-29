@@ -1,0 +1,32 @@
+{
+  "name": "dev-config",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "turbo run build",
+    "lint": "turbo run lint && eslint packages",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "check": "turbo run lint typecheck test build && eslint packages",
+    "prepare": "node scripts/prepare.mjs",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@philcon93/eslint-config": "workspace:*",
+    "@philcon93/guardrails": "workspace:*",
+    "@philcon93/stylelint-config": "workspace:*",
+    "@types/node": "^22",
+    "eslint": "^9.38.0",
+    "eslint-plugin-validate-jsx-nesting": "^0.1.1",
+    "prettier": "^3",
+    "stylelint": "^18.3.0",
+    "turbo": "^2.11.10",
+    "typescript": "^5",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.0"
+  },
+  "packageManager": "pnpm@12.15.0",
+  "engines": {
+    "node": ">=22"
+  }
+}
