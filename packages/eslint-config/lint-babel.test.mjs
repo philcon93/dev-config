@@ -4,9 +4,11 @@ import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { ESLint } from "eslint";
 import { describe, expect, it } from "vitest";
-import { base as defaultBase } from "./base.mjs";
-import { node as defaultNode } from "./node.mjs";
-import { react as defaultReact } from "./react.mjs";
+import defaultExport, {
+  base as defaultBase,
+  node as defaultNode,
+  react as defaultReact,
+} from "./index.mjs";
 import { base, node, react, withParser } from "./babel.mjs";
 
 const PACKAGE_ROOT = dirname(fileURLToPath(import.meta.url));
@@ -101,11 +103,16 @@ describe("Babel / TypeScript 7 entry", () => {
     expect(result.messages.some((message) => message.message.includes("as unknown as"))).toBe(true);
   });
 
-  it("flags `as unknown as` with extra spaces and newlines", async () => {
-    const spaced = await lintFixture(reactLinter, "as-unknown-as.whitespace.bad.ts");
-    const newlines = await lintFixture(reactLinter, "as-unknown-as.newlines.bad.ts");
-    expect(ruleIds(spaced)).toContain("no-restricted-syntax");
-    expect(ruleIds(newlines)).toContain("no-restricted-syntax");
+  it("flags `as unknown as` with extra spaces", async () => {
+    const result = await lintFixture(reactLinter, "as-unknown-as.whitespace.bad.ts");
+    expect(ruleIds(result)).toContain("no-restricted-syntax");
+    expect(result.messages.some((message) => message.message.includes("as unknown as"))).toBe(true);
+  });
+
+  it("flags `as unknown as` with newlines around `as`", async () => {
+    const result = await lintFixture(reactLinter, "as-unknown-as.newlines.bad.ts");
+    expect(ruleIds(result)).toContain("no-restricted-syntax");
+    expect(result.messages.some((message) => message.message.includes("as unknown as"))).toBe(true);
   });
 
   it("keeps a single `as unknown` clean", async () => {
@@ -153,6 +160,12 @@ describe("Babel / TypeScript 7 entry", () => {
     expect(result.warningCount).toBe(0);
   });
 
+  it("keeps a clean TSX component with `as string` free of errors", async () => {
+    const result = await lintFixture(reactLinter, "clean-tsx.good.tsx");
+    expect(result.errorCount).toBe(0);
+    expect(result.warningCount).toBe(0);
+  });
+
   it("does not enable jsx-nesting on the Babel base config", async () => {
     const result = await lintFixture(baseLinter, "jsx-nesting.bad.tsx");
     expect(ruleIds(result)).not.toContain("validate-jsx-nesting/no-invalid-jsx-nesting");
@@ -185,7 +198,7 @@ describe("Babel / TypeScript 7 entry", () => {
   });
 
   it("loads in a fresh Node process without importing typescript-eslint", () => {
-    const entry = pathToFileURL(join(PACKAGE_ROOT, "babel.mjs")).href;
+    const fileEntry = pathToFileURL(join(PACKAGE_ROOT, "babel.mjs")).href;
     const loader = `
       export async function resolve(specifier, context, next) {
         if (specifier === "typescript-eslint" || specifier.startsWith("typescript-eslint/") || specifier.startsWith("@typescript-eslint/")) {
@@ -195,16 +208,18 @@ describe("Babel / TypeScript 7 entry", () => {
       }
     `;
     const loaderUrl = `data:text/javascript,${encodeURIComponent(loader)}`;
-    const script = `
-      import { register } from "node:module";
-      register(${JSON.stringify(loaderUrl)});
-      await import(${JSON.stringify(entry)});
-    `;
-    const result = spawnSync(process.execPath, ["--input-type=module", "-e", script], {
-      cwd: PACKAGE_ROOT,
-      encoding: "utf8",
-    });
-    expect(result.status, result.stderr).toBe(0);
+    for (const specifier of ["@philcon93/eslint-config/babel", fileEntry]) {
+      const script = `
+        import { register } from "node:module";
+        register(${JSON.stringify(loaderUrl)});
+        await import(${JSON.stringify(specifier)});
+      `;
+      const result = spawnSync(process.execPath, ["--input-type=module", "-e", script], {
+        cwd: PACKAGE_ROOT,
+        encoding: "utf8",
+      });
+      expect(result.status, `${specifier}\n${result.stderr}`).toBe(0);
+    }
   });
 
   it("keeps withParser available on the Babel entry", () => {
@@ -220,6 +235,7 @@ describe("existing typescript-eslint exports stay backwards compatible", () => {
   });
 
   it("still registers the typescript-eslint plugin on the default configs", () => {
+    expect(defaultExport[0]?.plugins?.["@typescript-eslint"]).toBeDefined();
     expect(defaultBase[0]?.plugins?.["@typescript-eslint"]).toBeDefined();
     expect(defaultReact[0]?.plugins?.["@typescript-eslint"]).toBeDefined();
     expect(defaultNode[0]?.plugins?.["@typescript-eslint"]).toBeDefined();
