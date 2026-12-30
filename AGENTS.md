@@ -24,6 +24,10 @@ This repo publishes shared guardrails for philcon93 projects. It is a pnpm + Tur
 
 Lint, typecheck, unit tests, build and `format:check` all pass. New behaviour has tests. The PR description explains what changed and how a consumer installs the packages.
 
+## Releases
+
+The root `package.json` version is the release version. Merging a pull request that raises it publishes that tag and GitHub release, once CI passes on `main`. Raise every package's version and the pins in `README.md` and `docs/adopting.md` in the same pull request; a test checks that they match.
+
 ## Distribution
 
 Do not publish to npm. Consumers install from GitHub with a pinned tag and the `path:` subdirectory parameter. Keep packages as plain ESM `.mjs` so a git install needs no build step.
@@ -31,5 +35,5 @@ Do not publish to npm. Consumers install from GitHub with a pinned tag and the `
 ## Never
 
 - Commit secrets.
-- Force-push, change branch protection, or tag a release unless asked.
+- Force-push, change branch protection, tag a release by hand, or raise the release version unless asked.
 - Add paid services or dependencies with restrictive licences without asking.

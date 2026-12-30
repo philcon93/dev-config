@@ -1,6 +1,6 @@
 {
   "name": "@philcon93/stylelint-config",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "description": "Shared Stylelint config for philcon93 repos.",
   "type": "module",
   "exports": {

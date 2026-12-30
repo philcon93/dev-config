@@ -12,6 +12,10 @@ function readRepoFile(relativePath) {
   return readFileSync(join(REPO_ROOT, relativePath), "utf8");
 }
 
+function releaseVersion() {
+  return JSON.parse(readRepoFile("package.json")).version;
+}
+
 describe("adoption docs and standard check", () => {
   it("keeps one canonical pull request template", () => {
     const canonical = readRepoFile("templates/pull_request_template.md");
@@ -38,9 +42,20 @@ describe("adoption docs and standard check", () => {
     const readme = readRepoFile("README.md");
     expect(readme).toMatch(/docs\/adopting\.md/);
     expect(readme).toMatch(/format:check/);
-    expect(readme).not.toMatch(/#v0\.1\.0&path:/);
-    expect(readme).not.toMatch(/checks\.yml@v0\.1\.0/);
-    expect(readme).toMatch(/#v0\.1\.1&path:packages\/eslint-config/);
+    expect(readme).toContain(`#v${releaseVersion()}&path:packages/eslint-config`);
+  });
+
+  it("uses one release version for the repo, its packages and every documented pin", () => {
+    const version = releaseVersion();
+    for (const name of ["eslint-config", "eslint-config-babel", "guardrails", "stylelint-config"]) {
+      const pkg = JSON.parse(readRepoFile(`packages/${name}/package.json`));
+      expect(pkg.version, name).toBe(version);
+    }
+    for (const file of ["README.md", "docs/adopting.md"]) {
+      const pins = [...readRepoFile(file).matchAll(/(?:#|@|`)v(\d+\.\d+\.\d+)/g)];
+      expect(pins.length, file).toBeGreaterThan(0);
+      for (const [pin, pinned] of pins) expect(pinned, `${file}: ${pin}`).toBe(version);
+    }
   });
 
   it("runs format:check from the root check script", () => {
