@@ -31,6 +31,7 @@ Lint each snippet with `@philcon93/eslint-config/react` unless the case says oth
 | Invalid nesting fires                       | `<div>` inside `<p>`                   | `validate-jsx-nesting/no-invalid-jsx-nesting`            |
 | Valid nesting stays clean                   | matching good fixture                  | 0 errors                                                 |
 | `<p>` inside `<p>`                          | nested paragraphs                      | jsx-nesting rule                                         |
+| `reuseExistingServer` not `false` fires     | `reuseExistingServer: !process.env.CI` | `no-restricted-syntax`                                   |
 | Base config does not enable jsx-nesting     | bad JSX fixture with `./base` only     | jsx-nesting rule is absent                               |
 
 ## 1b. Babel / TypeScript 7 package (`@philcon93/eslint-config-babel`)
@@ -117,6 +118,15 @@ Use a temporary git repo. Do not rewrite this project's history.
 - `guardrails screenshots` exits 1 when neither `screenshots.config.json` nor `scripts/screenshots.config.json` exists.
 - A config missing `baseUrl`, `routes` or `viewports` exits 1.
 - Prefer root `screenshots.config.json` over `scripts/screenshots.config.json` when both exist.
+- Each scenario runs at every viewport, and `newVisitor` gets its own browser context.
+- `guardrails screenshots <name>` runs only that scenario; an unknown name exits 1 and lists the known ones.
+- `PLAYWRIGHT_CHROMIUM_PATH` is passed to the browser launch.
+
+## 6b. `guardrails workspace`
+
+- Installs the pinned pnpm when the shell has another version, and nothing when it matches.
+- Exits 1 with the command to run when another pnpm still comes first on PATH.
+- Does nothing in a repo with no `packageManager` pin and no Playwright.
 
 ## 7. Reusable workflow inputs
 

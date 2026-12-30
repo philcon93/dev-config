@@ -2,6 +2,15 @@
 
 How to verify work in this repo.
 
+## Fresh cloud workspace
+
+```bash
+pnpm install
+pnpm exec guardrails workspace
+```
+
+Run this before the first `pnpm check`. It installs the pnpm version this repo pins and finds a Chromium for Playwright. If it prints an `export PLAYWRIGHT_CHROMIUM_PATH=...` line, set that before running end-to-end tests or screenshots.
+
 ## Required checks
 
 From the repo root:
@@ -19,6 +28,8 @@ pnpm screenshots
 ```
 
 Captures the routes in `screenshots.config.json` or `scripts/screenshots.config.json` at the configured viewports into the configured output directory (gitignored). Reuses a server already on the configured base URL, otherwise starts `startCommand` when the config provides one. The script has a hard timeout so it cannot hang.
+
+When a state needs clicking through, commit a scenario under `scripts/screenshots/` and list it in the config, so the next session reuses it. `pnpm screenshots <name>` captures one scenario.
 
 Check both widths before considering UI work done.
 

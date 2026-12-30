@@ -3,6 +3,7 @@ import { runCheckAuthors } from "../src/check-authors.mjs";
 import { runInstallHooks } from "../src/install-hooks.mjs";
 import { runRepeat } from "../src/repeat.mjs";
 import { runScreenshots } from "../src/screenshots.mjs";
+import { runWorkspace } from "../src/workspace.mjs";
 
 function printHelp() {
   process.stdout.write(`Shared guardrails CLI
@@ -10,7 +11,8 @@ function printHelp() {
   guardrails check-authors [--range A..B | --pre-push | --commits SHA...]
   guardrails install-hooks
   guardrails repeat [count] [pnpm-script] [-- extra args]
-  guardrails screenshots
+  guardrails screenshots [scenario...]
+  guardrails workspace
 `);
 }
 
@@ -33,7 +35,10 @@ async function main() {
       process.exit(runRepeat(argv.slice(1)));
     }
     if (command === "screenshots") {
-      process.exit(await runScreenshots());
+      process.exit(await runScreenshots({ only: argv.slice(1) }));
+    }
+    if (command === "workspace") {
+      process.exit(runWorkspace());
     }
     throw new Error(`Unknown command: ${command}`);
   } catch (error) {

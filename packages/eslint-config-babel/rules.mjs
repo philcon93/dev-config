@@ -26,6 +26,12 @@ const restrictedSyntaxSelectors = [
     selector: "TSTypeAssertion",
     message: "Do not use angle-bracket type assertions. Use `as` syntax instead.",
   },
+  {
+    selector:
+      "Property:matches([key.name='reuseExistingServer'], [key.value='reuseExistingServer'])[value.value!=false]",
+    message:
+      "Set `reuseExistingServer: false`. Reusing a server that is already running tests an old build.",
+  },
 ];
 
 /** @type {import("eslint").Linter.RuleEntry} */

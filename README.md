@@ -8,12 +8,12 @@ Adopting these packages in a product monorepo: follow the ordered checklist in [
 
 ## Packages
 
-| Package                          | Entry points                                                                |
-| -------------------------------- | --------------------------------------------------------------------------- |
-| `@philcon93/eslint-config`       | `.` / `./base`, `./react`, `./node`, plus `withParser` from the root export |
-| `@philcon93/eslint-config-babel` | `.` / `./base`, `./react`, `./node`, plus `withParser` from the root export |
-| `@philcon93/stylelint-config`    | `.` default Stylelint config                                                |
-| `@philcon93/guardrails`          | `guardrails` bin: `check-authors`, `install-hooks`, `repeat`, `screenshots` |
+| Package                          | Entry points                                                                             |
+| -------------------------------- | ---------------------------------------------------------------------------------------- |
+| `@philcon93/eslint-config`       | `.` / `./base`, `./react`, `./node`, plus `withParser` from the root export              |
+| `@philcon93/eslint-config-babel` | `.` / `./base`, `./react`, `./node`, plus `withParser` from the root export              |
+| `@philcon93/stylelint-config`    | `.` default Stylelint config                                                             |
+| `@philcon93/guardrails`          | `guardrails` bin: `check-authors`, `install-hooks`, `repeat`, `screenshots`, `workspace` |
 
 `packages/tsconfig` is omitted. Product-template's `packages/config` tsconfigs assume React JSX, DOM libs, `noEmit`, and a `src/` library layout. Next.js apps, Vite apps and Node scripts each need different compiler options, so those files are not generic enough to share.
 
@@ -106,6 +106,8 @@ export default defineConfig([
 
 The configs ban leftover `console.log` (scripts may log), `as never`, `as unknown as`, angle-bracket assertions, and invalid JSX nesting.
 
+They also ban `reuseExistingServer` in a Playwright config unless it is `false`. Reusing a server that is already running tests whatever that server was built from, which may be an old build. Give end-to-end tests their own port so they don't clash with `pnpm dev`.
+
 ## Stylelint
 
 ```js
@@ -134,6 +136,36 @@ pnpm exec guardrails check-authors --range origin/main..HEAD
 ## Screenshots
 
 `pnpm screenshots` runs `guardrails screenshots`. That CLI loads `@playwright/test` or `playwright` from the repo root. Add the Playwright package to the root `devDependencies` even when an app workspace already depends on it.
+
+For a state that a plain route can't show, commit a scenario instead of writing a throwaway script. List the files under `scenarios` in the screenshots config:
+
+```json
+{
+  "scenarios": ["scripts/screenshots/friends.mjs"]
+}
+```
+
+```js
+// scripts/screenshots/friends.mjs
+export default async ({ page, newVisitor, shot, url }) => {
+  await page.goto(url("/room/demo"));
+  const friend = await newVisitor("/room/demo");
+  await friend.getByText("2 online").waitFor();
+  await shot("mine");
+  await shot("theirs", friend);
+};
+```
+
+Each scenario runs once per viewport in a fresh browser context. `newVisitor` opens a page with its own storage, as another person would have. `pnpm screenshots friends` captures just that scenario.
+
+## Cloud workspaces
+
+```bash
+pnpm install
+pnpm exec guardrails workspace
+```
+
+Run this once in a fresh cloud workspace. It installs the pnpm version that `packageManager` pins, because letting an older pnpm switch versions by itself can break `pnpm check` with "Exec format error". It also finds a Chromium for Playwright, and prints the `PLAYWRIGHT_CHROMIUM_PATH` to use when Playwright's own download is blocked. `guardrails screenshots` reads that variable; pass it to `launchOptions.executablePath` in `playwright.config.ts` for end-to-end tests.
 
 ## CI
 
