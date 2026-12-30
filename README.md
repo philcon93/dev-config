@@ -141,12 +141,12 @@ For a state that a plain route can't show, commit a scenario instead of writing 
 
 ```json
 {
-  "scenarios": ["scripts/screenshots/friends.mjs"]
+  "scenarios": ["scripts/scenarios/friends.mjs"]
 }
 ```
 
 ```js
-// scripts/screenshots/friends.mjs
+// scripts/scenarios/friends.mjs
 export default async ({ page, newVisitor, shot, url }) => {
   await page.goto(url("/room/demo"));
   const friend = await newVisitor("/room/demo");
