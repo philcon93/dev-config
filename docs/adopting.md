@@ -171,6 +171,26 @@ pnpm test:repeat
 
 Add `screenshots.config.json` at the root (or `scripts/screenshots.config.json`). The CLI prefers the root file when both exist.
 
+Commit a script for each state that needs clicking through, and list it under `scenarios` in that config. See [Screenshots in the README](../README.md#screenshots) for what a scenario receives.
+
+In `playwright.config.ts`, set `reuseExistingServer: false` (the ESLint config requires it), give the tests their own port, and read `PLAYWRIGHT_CHROMIUM_PATH` so they also run where Playwright's download is blocked:
+
+```ts
+const port = 3100;
+
+export default defineConfig({
+  use: {
+    baseURL: `http://localhost:${port}`,
+    launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH || undefined },
+  },
+  webServer: {
+    command: `pnpm build && pnpm start -p ${port}`,
+    url: `http://localhost:${port}`,
+    reuseExistingServer: false,
+  },
+});
+```
+
 ## 7. Copy templates
 
 Copy [`templates/pull_request_template.md`](../templates/pull_request_template.md) to `.github/pull_request_template.md`. That file is the canonical PR template. Edit the preview checklist so it matches the product's screens.

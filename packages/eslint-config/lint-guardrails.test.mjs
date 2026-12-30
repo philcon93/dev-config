@@ -54,6 +54,20 @@ function ruleIds(result) {
 }
 
 describe("ESLint guardrail fixtures", () => {
+  it("flags a test server that may be reused", async () => {
+    for (const name of ["reuse-server.bad.ts", "reuse-server.true.bad.ts"]) {
+      const result = await lintFixture(reactLinter, name);
+      expect(ruleIds(result), name).toContain("no-restricted-syntax");
+      expect(result.messages[0]?.message, name).toContain("reuseExistingServer: false");
+    }
+  });
+
+  it("allows `reuseExistingServer: false`", async () => {
+    const result = await lintFixture(reactLinter, "reuse-server.good.ts");
+    expect(result.errorCount).toBe(0);
+    expect(result.warningCount).toBe(0);
+  });
+
   it("flags `as never` with no-restricted-syntax", async () => {
     const result = await lintFixture(reactLinter, "as-never.bad.ts");
     expect(ruleIds(result)).toContain("no-restricted-syntax");

@@ -27,6 +27,12 @@ export const restrictedSyntax = [
       "TSTypeAssertion[typeAnnotation.type='TSUnknownKeyword'][parent.type='TSTypeAssertion']",
     message: "Do not use `as unknown as` assertions.",
   },
+  {
+    selector:
+      "Property:matches([key.name='reuseExistingServer'], [key.value='reuseExistingServer'])[value.value!=false]",
+    message:
+      "Set `reuseExistingServer: false`. Reusing a server that is already running tests an old build.",
+  },
 ];
 
 /** @type {Record<string, import("eslint").Linter.RuleEntry>} */
