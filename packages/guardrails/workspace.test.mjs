@@ -91,7 +91,7 @@ describe("workspace", () => {
   });
 
   it("does nothing in a repo with no pnpm pin and no Playwright", () => {
-    const { run, npmLog } = createWorkspace({ installed: "10.28.0", packageManager: undefined });
+    const { run, npmLog } = createWorkspace({ installed: "10.28.0", packageManager: null });
     const result = run();
     expect(result.status).toBe(0);
     expect(result.stdout).toMatch(/pins no pnpm version/);
