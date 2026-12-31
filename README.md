@@ -212,4 +212,4 @@ pnpm check
 
 ## Changesets release workflow
 
-The optional reusable [Changesets workflow](.github/workflows/changesets.yml) manages GitHub-only tags and releases, not npm publication or Vercel deployments. Use it after the Tōrō pilot, as described in the [adoption guide](docs/adopting.md#optional-changesets-releases-github-only).
+The reusable [Changesets workflow](.github/workflows/changesets.yml) manages GitHub-only tags and releases, not npm publication or Vercel deployments. Add a [Changeset](.changeset/README.md) for release-worthy dev-config work. The generated version PR synchronises the fixed package versions and documentation pins; Phil merges it. Consumers may adopt the workflow as described in the [adoption guide](docs/adopting.md#optional-changesets-releases-github-only).

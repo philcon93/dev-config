@@ -14,26 +14,14 @@ jobs:
   checks:
     uses: ./.github/workflows/checks.yml
 
-  # Merging a pull request that raises the root package.json version publishes
-  # it. Every other push to main finds its version already tagged and stops.
   release:
     needs: checks
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     permissions:
       contents: write
-    steps:
-      - uses: actions/checkout@v4
-      - name: Publish the version if it is new
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -eu
-          tag="v$(node -p 'require("./package.json").version')"
-          existing="$(git ls-remote --tags origin "refs/tags/$tag")"
-          if [ -n "$existing" ]; then
-            echo "$tag is already published."
-            exit 0
-          fi
-          gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" --generate-notes
+      pull-requests: write
+    uses: ./.github/workflows/changesets.yml
+    with:
+      version-file: package.json
+      changelog-file: CHANGELOG.md
+      version-command: pnpm run version-packages

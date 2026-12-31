@@ -26,7 +26,7 @@ Lint, typecheck, unit tests, build and `format:check` all pass. New behaviour ha
 
 ## Releases
 
-The root `package.json` version is the release version. Merging a pull request that raises it publishes that tag and GitHub release, once CI passes on `main`. Raise every package's version and the pins in `README.md` and `docs/adopting.md` in the same pull request; a test checks that they match.
+Add a [Changeset](.changeset/README.md) for release-worthy work. The main-branch workflow opens a version-only pull request using `pnpm run version-packages`, which synchronises the root version, all four fixed packages, combined changelog and documentation pins. Only Phil merges this PR. After the required checks pass, the GitHub-only publisher tags the reviewed version commit. Ordinary feature merges do not tag a release.
 
 A release is not a reason to open pull requests across the consumer repos. They take it as described in [step 10 of the adoption guide](docs/adopting.md#10-take-a-new-release-only-when-the-repo-needs-it).
 
@@ -37,5 +37,5 @@ Do not publish to npm. Consumers install from GitHub with a pinned tag and the `
 ## Never
 
 - Commit secrets.
-- Force-push, change branch protection, tag a release by hand, or raise the release version unless asked.
+- Force-push, change branch protection, tag a release by hand, or manually edit package versions instead of the reviewed Changesets workflow.
 - Add paid services or dependencies with restrictive licences without asking.
