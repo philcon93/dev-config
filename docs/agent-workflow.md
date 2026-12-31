@@ -37,6 +37,10 @@ pnpm check
 
 That runs lint, typecheck, unit tests, build and `format:check` (`prettier --check .`) where the repo has it. CI runs the same command through the shared checks workflow, once for each commit on a pull request and once on `main`. To run CI on a branch before its pull request exists, start the `CI` workflow by hand on that branch.
 
+## Releases (where Changesets is enabled)
+
+For a product change that deserves release notes, add a Changesets entry to the same feature PR. Choose patch, minor, or major deliberately and write an accurate user-facing summary. Internal-only documentation, refactoring and test changes do not need a release unless they change the product or a distributed package. Never run npm publication or store submission; GitHub-only release automation creates the version PR and tags its merged commit after checks. Phil merges the PR. Vercel still deploys normal main merges. See [the adoption guide](adopting.md#optional-changesets-releases-github-only).
+
 ## Screenshots
 
 ```bash

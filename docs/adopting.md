@@ -1,6 +1,6 @@
 # Adopting these guardrails in a monorepo
 
-Follow these steps in order. Pin every install to the same release tag. The current tag is `v0.1.3`. Quote git specifiers so the shell does not treat `&` as a background operator.
+Follow these steps in order. Pin every install to the same release tag. The current tag is `v0.1.4`. Quote git specifiers so the shell does not treat `&` as a background operator.
 
 This repo is a pnpm + Turborepo workspace of packages only. Product monorepos keep their own apps and packages; they install these configs from GitHub.
 
@@ -24,9 +24,9 @@ TypeScript 5/6:
 ```json
 {
   "devDependencies": {
-    "@philcon93/eslint-config": "github:philcon93/dev-config#v0.1.3&path:packages/eslint-config",
-    "@philcon93/stylelint-config": "github:philcon93/dev-config#v0.1.3&path:packages/stylelint-config",
-    "@philcon93/guardrails": "github:philcon93/dev-config#v0.1.3&path:packages/guardrails",
+    "@philcon93/eslint-config": "github:philcon93/dev-config#v0.1.4&path:packages/eslint-config",
+    "@philcon93/stylelint-config": "github:philcon93/dev-config#v0.1.4&path:packages/stylelint-config",
+    "@philcon93/guardrails": "github:philcon93/dev-config#v0.1.4&path:packages/guardrails",
     "eslint": "^9.38.0",
     "prettier": "^3",
     "stylelint": "^18.3.0"
@@ -43,9 +43,9 @@ TypeScript 7 also needs the Babel parser packages:
     "@babel/eslint-parser": "^8.1.8",
     "@babel/preset-react": "^8.1.5",
     "@babel/preset-typescript": "^8.1.8",
-    "@philcon93/eslint-config-babel": "github:philcon93/dev-config#v0.1.3&path:packages/eslint-config-babel",
-    "@philcon93/guardrails": "github:philcon93/dev-config#v0.1.3&path:packages/guardrails",
-    "@philcon93/stylelint-config": "github:philcon93/dev-config#v0.1.3&path:packages/stylelint-config",
+    "@philcon93/eslint-config-babel": "github:philcon93/dev-config#v0.1.4&path:packages/eslint-config-babel",
+    "@philcon93/guardrails": "github:philcon93/dev-config#v0.1.4&path:packages/guardrails",
+    "@philcon93/stylelint-config": "github:philcon93/dev-config#v0.1.4&path:packages/stylelint-config",
     "eslint": "^9.38.0",
     "prettier": "^3",
     "stylelint": "^18.3.0",
@@ -217,7 +217,7 @@ on:
 
 jobs:
   checks:
-    uses: philcon93/dev-config/.github/workflows/checks.yml@v0.1.3
+    uses: philcon93/dev-config/.github/workflows/checks.yml@v0.1.4
     with:
       e2e-command: pnpm test:e2e
       playwright: true
@@ -242,3 +242,34 @@ pnpm exec guardrails check-authors --range origin/main..HEAD
 ## 10. Take a new release only when the repo needs it
 
 Raise the pins in the next pull request that changes the repo anyway. Open one just for the version only when the release fixes something that is broken there. Most merges redeploy a live site, and a repo on an older tag keeps working.
+
+## Optional: Changesets releases (GitHub only)
+
+Use this when a repository adopts a deliberate release process. Normal feature merges and Vercel deploys remain independent of release tags. At first adopt this on Tōrō; before wider rollout verify the automated PR, the required checks, a human-reviewed merge, the resulting GitHub release and normal production deployment.
+
+- Install a pinned compatible Changesets CLI (v2.31.1 for the shared v1 action).
+- Configure `.changeset/config.json` for one canonical product version (for example `apps/web/package.json`), with private package versioning enabled and npm publishing disabled. Set `commit: false`, `baseBranch: "main"`, `privatePackages: { "version": true, "tag": false }` and choose which workspace packages are versioned.
+- Add a real `.changeset/*.md` entry for release-worthy work. Changesets chooses the highest semantic-version bump across the pending entries. No release note is required for changes that do not affect the release.
+- Keep package and changelog paths explicit and ensure any custom version command also keeps the lockfile and related version fields consistent. In a private app monorepo the canonical package may be the main app; internal packages need not be separately tagged.
+
+Add a release job to the existing CI workflow, with `needs` covering all required jobs. The caller and reusable workflow both restrict publication to `main`:
+
+```yaml
+release:
+  needs: checks
+  if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+  permissions:
+    contents: write
+    pull-requests: write
+  uses: philcon93/dev-config/.github/workflows/changesets.yml@v0.1.4
+  with:
+    version-file: apps/web/package.json
+    changelog-file: apps/web/CHANGELOG.md
+    version-command: pnpm exec changeset version
+```
+
+The caller must use the same v0.1.4 pin for its guardrails package. The shared workflow first checks the current main history for a merged Changesets version bump and consumed note; it then creates a single GitHub Release at the exact version-change commit with its changelog entry. Re-running is safe; a conflicting existing tag or unverifiable release fails closed. No release is created merely because an unpublished initial version exists. Next, the pinned Changesets action opens or updates the version PR. It has no npm publish command or npm credentials.
+
+The owner has approved Phil's local Git author for automated version commits; the GitHub Actions PR actor remains the repository-scoped bot. If GitHub requires `Approve workflows to run` or the repository setting to allow Actions to create pull requests, involve Phil; never bypass checks, use an admin token to force a merge, or enable auto-merge. Verify author identity and Vercel preview in the pilot. Only Phil merges the version PR. Do not trigger Chrome Web Store or other store submissions.
+
+This shared workflow does not yet replace dev-config's own version-bump release job. Migrate that repo separately once the pilot succeeds; preserve synchronized package versions and documented pins, and never have two release publishers for one tag.
