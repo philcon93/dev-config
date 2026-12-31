@@ -199,7 +199,7 @@ The reusable workflow checks out with full history, installs pnpm and Node, runs
 
 ## Templates
 
-Copy the files under [`templates/`](templates/README.md) for the pull request template and `docs/agent-workflow.md`. The canonical pull request template is [`templates/pull_request_template.md`](templates/pull_request_template.md); this repo's `.github/pull_request_template.md` is the same file.
+Copy the files under [`templates/`](templates/README.md) for the pull request template. Link to the shared [agent workflow](docs/agent-workflow.md) rather than copying it. The canonical pull request template is [`templates/pull_request_template.md`](templates/pull_request_template.md); this repo's `.github/pull_request_template.md` is the same file.
 
 ## Local development
 

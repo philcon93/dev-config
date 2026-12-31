@@ -195,7 +195,13 @@ export default defineConfig({
 
 Copy [`templates/pull_request_template.md`](../templates/pull_request_template.md) to `.github/pull_request_template.md`. That file is the canonical PR template. Edit the preview checklist so it matches the product's screens.
 
-Copy [`templates/agent-workflow.md`](../templates/agent-workflow.md) to `docs/agent-workflow.md`. Point `AGENTS.md` at that file.
+Do not copy the agent workflow. Link the shared one from `AGENTS.md`:
+
+```markdown
+How to verify work: read the [shared agent workflow](https://raw.githubusercontent.com/philcon93/dev-config/main/docs/agent-workflow.md) first.
+```
+
+Add a `docs/agent-workflow.md` only when something differs in that repo, and keep only the differences in it.
 
 ## 8. Call the reusable checks workflow
 
@@ -206,6 +212,8 @@ name: CI
 on:
   pull_request:
   push:
+    branches: [main]
+  workflow_dispatch:
 
 jobs:
   checks:
@@ -214,6 +222,8 @@ jobs:
       e2e-command: pnpm test:e2e
       playwright: true
 ```
+
+Keep `branches: [main]` on `push`. Without it, every commit on a pull request runs CI twice. `workflow_dispatch` lets a session run CI on a branch that has no pull request yet.
 
 The reusable workflow checks out with full history, installs pnpm and Node, runs a frozen install, checks PR commit authors, then runs `pnpm check`. Because `pnpm check` includes `format:check`, CI fails when formatting drifts.
 
@@ -228,3 +238,7 @@ pnpm exec guardrails check-authors --range origin/main..HEAD
 ```
 
 `pnpm check` must run `format:check`. If that script is missing, add it before opening a pull request.
+
+## 10. Take a new release only when the repo needs it
+
+Raise the pins in the next pull request that changes the repo anyway. Open one just for the version only when the release fixes something that is broken there. Most merges redeploy a live site, and a repo on an older tag keeps working.

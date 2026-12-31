@@ -8,7 +8,7 @@ Copy `templates/pull_request_template.md` to `.github/pull_request_template.md`.
 
 ## Agent workflow
 
-Copy `templates/agent-workflow.md` to `docs/agent-workflow.md`. Point `AGENTS.md` at that file. Adjust screenshot paths if the repo keeps its config somewhere other than the two locations the CLI reads.
+Nothing to copy. Link the shared [agent workflow](../docs/agent-workflow.md) from `AGENTS.md`, as [the adoption guide](../docs/adopting.md) shows.
 
 ## Commit authors
 
