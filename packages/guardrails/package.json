@@ -19,7 +19,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit -p ../../tsconfig.json",
     "test": "vitest run",
-    "build": "node --check bin/guardrails.mjs && node --check src/check-authors.mjs && node --check src/install-hooks.mjs && node --check src/repeat.mjs && node --check src/screenshots.mjs && node --check src/repo.mjs && node --check src/workspace.mjs"
+    "build": "node --check bin/guardrails.mjs && node --check src/check-authors.mjs && node --check src/git-preflight.mjs && node --check src/install-hooks.mjs && node --check src/repeat.mjs && node --check src/screenshots.mjs && node --check src/repo.mjs && node --check src/workspace.mjs"
   },
   "devDependencies": {
     "vitest": "^5.1.0"
