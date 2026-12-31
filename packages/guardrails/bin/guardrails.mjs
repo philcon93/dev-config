@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { runCheckAuthors } from "../src/check-authors.mjs";
+import { runGitPreflight } from "../src/git-preflight.mjs";
 import { runInstallHooks } from "../src/install-hooks.mjs";
 import { runRepeat } from "../src/repeat.mjs";
 import { runScreenshots } from "../src/screenshots.mjs";
@@ -10,6 +11,7 @@ function printHelp() {
 
   guardrails check-authors [--range A..B | --pre-push | --commits SHA...]
   guardrails install-hooks
+  guardrails git-preflight --repo philcon93/<repo>
   guardrails repeat [count] [pnpm-script] [-- extra args]
   guardrails screenshots [scenario...]
   guardrails workspace
@@ -27,6 +29,9 @@ async function main() {
   try {
     if (command === "check-authors") {
       process.exit(runCheckAuthors(argv.slice(1)));
+    }
+    if (command === "git-preflight") {
+      process.exit(runGitPreflight(argv.slice(1)));
     }
     if (command === "install-hooks") {
       process.exit(runInstallHooks());
