@@ -1,6 +1,6 @@
 # Adopting these guardrails in a monorepo
 
-Follow these steps in order. Pin every install to the same release tag. The current tag is `v0.1.2`. Quote git specifiers so the shell does not treat `&` as a background operator.
+Follow these steps in order. Pin every install to the same release tag. The current tag is `v0.1.3`. Quote git specifiers so the shell does not treat `&` as a background operator.
 
 This repo is a pnpm + Turborepo workspace of packages only. Product monorepos keep their own apps and packages; they install these configs from GitHub.
 
@@ -24,9 +24,9 @@ TypeScript 5/6:
 ```json
 {
   "devDependencies": {
-    "@philcon93/eslint-config": "github:philcon93/dev-config#v0.1.2&path:packages/eslint-config",
-    "@philcon93/stylelint-config": "github:philcon93/dev-config#v0.1.2&path:packages/stylelint-config",
-    "@philcon93/guardrails": "github:philcon93/dev-config#v0.1.2&path:packages/guardrails",
+    "@philcon93/eslint-config": "github:philcon93/dev-config#v0.1.3&path:packages/eslint-config",
+    "@philcon93/stylelint-config": "github:philcon93/dev-config#v0.1.3&path:packages/stylelint-config",
+    "@philcon93/guardrails": "github:philcon93/dev-config#v0.1.3&path:packages/guardrails",
     "eslint": "^9.38.0",
     "prettier": "^3",
     "stylelint": "^18.3.0"
@@ -43,9 +43,9 @@ TypeScript 7 also needs the Babel parser packages:
     "@babel/eslint-parser": "^8.1.8",
     "@babel/preset-react": "^8.1.5",
     "@babel/preset-typescript": "^8.1.8",
-    "@philcon93/eslint-config-babel": "github:philcon93/dev-config#v0.1.2&path:packages/eslint-config-babel",
-    "@philcon93/guardrails": "github:philcon93/dev-config#v0.1.2&path:packages/guardrails",
-    "@philcon93/stylelint-config": "github:philcon93/dev-config#v0.1.2&path:packages/stylelint-config",
+    "@philcon93/eslint-config-babel": "github:philcon93/dev-config#v0.1.3&path:packages/eslint-config-babel",
+    "@philcon93/guardrails": "github:philcon93/dev-config#v0.1.3&path:packages/guardrails",
+    "@philcon93/stylelint-config": "github:philcon93/dev-config#v0.1.3&path:packages/stylelint-config",
     "eslint": "^9.38.0",
     "prettier": "^3",
     "stylelint": "^18.3.0",
@@ -209,7 +209,7 @@ on:
 
 jobs:
   checks:
-    uses: philcon93/dev-config/.github/workflows/checks.yml@v0.1.2
+    uses: philcon93/dev-config/.github/workflows/checks.yml@v0.1.3
     with:
       e2e-command: pnpm test:e2e
       playwright: true

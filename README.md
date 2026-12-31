@@ -8,27 +8,27 @@ Adopting these packages in a product monorepo: follow the ordered checklist in [
 
 ## Packages
 
-| Package                          | Entry points                                                                             |
-| -------------------------------- | ---------------------------------------------------------------------------------------- |
-| `@philcon93/eslint-config`       | `.` / `./base`, `./react`, `./node`, plus `withParser` from the root export              |
-| `@philcon93/eslint-config-babel` | `.` / `./base`, `./react`, `./node`, plus `withParser` from the root export              |
-| `@philcon93/stylelint-config`    | `.` default Stylelint config                                                             |
-| `@philcon93/guardrails`          | `guardrails` bin: `check-authors`, `install-hooks`, `repeat`, `screenshots`, `workspace` |
+| Package                          | Entry points                                                                                              |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `@philcon93/eslint-config`       | `.` / `./base`, `./react`, `./node`, plus `withParser` from the root export                               |
+| `@philcon93/eslint-config-babel` | `.` / `./base`, `./react`, `./node`, plus `withParser` from the root export                               |
+| `@philcon93/stylelint-config`    | `.` default Stylelint config                                                                              |
+| `@philcon93/guardrails`          | `guardrails` bin: `check-authors`, `git-preflight`, `install-hooks`, `repeat`, `screenshots`, `workspace` |
 
 `packages/tsconfig` is omitted. Product-template's `packages/config` tsconfigs assume React JSX, DOM libs, `noEmit`, and a `src/` library layout. Next.js apps, Vite apps and Node scripts each need different compiler options, so those files are not generic enough to share.
 
 ## Install
 
-Use pnpm's git subdirectory syntax. Quote the specifier so the shell does not treat `&` as a background operator. Pin `v0.1.2`.
+Use pnpm's git subdirectory syntax. Quote the specifier so the shell does not treat `&` as a background operator. Pin `v0.1.3`.
 
 Install shared tooling on the **monorepo root** `package.json`. Screenshots resolve Playwright from that root file.
 
 ```json
 {
   "devDependencies": {
-    "@philcon93/eslint-config": "github:philcon93/dev-config#v0.1.2&path:packages/eslint-config",
-    "@philcon93/stylelint-config": "github:philcon93/dev-config#v0.1.2&path:packages/stylelint-config",
-    "@philcon93/guardrails": "github:philcon93/dev-config#v0.1.2&path:packages/guardrails",
+    "@philcon93/eslint-config": "github:philcon93/dev-config#v0.1.3&path:packages/eslint-config",
+    "@philcon93/stylelint-config": "github:philcon93/dev-config#v0.1.3&path:packages/stylelint-config",
+    "@philcon93/guardrails": "github:philcon93/dev-config#v0.1.3&path:packages/guardrails",
     "eslint": "^9.38.0",
     "prettier": "^3",
     "stylelint": "^18.3.0"
@@ -80,7 +80,7 @@ TypeScript 7 repos should install `@philcon93/eslint-config-babel`. That package
     "@babel/eslint-parser": "^8.1.8",
     "@babel/preset-react": "^8.1.5",
     "@babel/preset-typescript": "^8.1.8",
-    "@philcon93/eslint-config-babel": "github:philcon93/dev-config#v0.1.2&path:packages/eslint-config-babel",
+    "@philcon93/eslint-config-babel": "github:philcon93/dev-config#v0.1.3&path:packages/eslint-config-babel",
     "eslint": "^9.38.0",
     "typescript": "^7.1.2"
   }
@@ -133,6 +133,16 @@ Add `commit-authors.json` at the repo root:
 pnpm exec guardrails check-authors --range origin/main..HEAD
 ```
 
+## Git preflight
+
+Before starting PR work, run the preflight with the intended repository:
+
+```bash
+pnpm exec guardrails git-preflight --repo philcon93/<repo>
+```
+
+It probes the checkout, commit identity, GitHub permissions and Git transport without changing remote refs. See [agent workflow](docs/agent-workflow.md) for details.
+
 ## Screenshots
 
 `pnpm screenshots` runs `guardrails screenshots`. That CLI loads `@playwright/test` or `playwright` from the repo root. Add the Playwright package to the root `devDependencies` even when an app workspace already depends on it.
@@ -179,7 +189,7 @@ on:
 
 jobs:
   checks:
-    uses: philcon93/dev-config/.github/workflows/checks.yml@v0.1.2
+    uses: philcon93/dev-config/.github/workflows/checks.yml@v0.1.3
     with:
       e2e-command: pnpm test:e2e
       playwright: true
