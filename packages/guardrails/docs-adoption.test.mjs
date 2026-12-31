@@ -58,6 +58,16 @@ describe("adoption docs and standard check", () => {
     }
   });
 
+  it("has consumers link the agent workflow and run CI once per pull request commit", () => {
+    const adopting = readRepoFile("docs/adopting.md");
+    expect(adopting).toContain(
+      "https://raw.githubusercontent.com/philcon93/dev-config/main/docs/agent-workflow.md",
+    );
+    const triggers = /pull_request:\n {2}push:\n {4}branches: \[main\]/;
+    expect(adopting).toMatch(triggers);
+    expect(readRepoFile(".github/workflows/ci.yml")).toMatch(triggers);
+  });
+
   it("runs format:check from the root check script", () => {
     const pkg = JSON.parse(readRepoFile("package.json"));
     expect(pkg.scripts["format:check"]).toBe("prettier --check .");
