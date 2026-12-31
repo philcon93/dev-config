@@ -272,4 +272,4 @@ The caller must use the same v0.1.4 pin for its guardrails package. The shared w
 
 The owner has approved Phil's local Git author for automated version commits; the GitHub Actions PR actor remains the repository-scoped bot. If GitHub requires `Approve workflows to run` or the repository setting to allow Actions to create pull requests, involve Phil; never bypass checks, use an admin token to force a merge, or enable auto-merge. Verify author identity and Vercel preview in the pilot. Only Phil merges the version PR. Do not trigger Chrome Web Store or other store submissions.
 
-This shared workflow does not yet replace dev-config's own version-bump release job. Migrate that repo separately once the pilot succeeds; preserve synchronized package versions and documented pins, and never have two release publishers for one tag.
+After the Tōrō pilot, dev-config itself uses the same GitHub-only workflow. Its version command synchronises the four fixed packages, root version, consolidated changelog and documentation pins. No second publisher exists.

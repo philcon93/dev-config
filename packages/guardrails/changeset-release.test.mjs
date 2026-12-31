@@ -147,6 +147,44 @@ describe("GitHub-only Changesets release", () => {
     expect(f.log()).toContain("Add a feature.");
   });
 
+  it("publishes the canonical repository root version and consolidated release note at the reviewed merge", () => {
+    const f = fixture();
+    f.write(
+      "package.json",
+      JSON.stringify({ name: "dev-config", private: true, version: "0.1.4" }),
+    );
+    f.write("CHANGELOG.md", "# dev-config\n");
+    f.commit("fixture root release baseline");
+    expect(
+      JSON.parse(f.plan({ versionFile: "package.json", changelogFile: "CHANGELOG.md" }).stdout),
+    ).toBeNull();
+    f.git("switch", "-qc", "changeset-release/main");
+    f.write(
+      "package.json",
+      JSON.stringify({ name: "dev-config", private: true, version: "0.1.5" }),
+    );
+    f.write(
+      "CHANGELOG.md",
+      "# dev-config\n\n## 0.1.5\n\n### Patch Changes\n\n- Update shared guardrails.\n",
+    );
+    rmSync(join(f.repo, ".changeset/feature.md"));
+    f.commit("chore: version packages");
+    f.git("switch", "-q", "main");
+    f.git("merge", "--no-ff", "-m", "Merge version PR", "changeset-release/main");
+    const sha = f.git("rev-parse", "HEAD");
+    expect(
+      JSON.parse(f.plan({ versionFile: "package.json", changelogFile: "CHANGELOG.md" }).stdout),
+    ).toEqual({
+      tag: "v0.1.5",
+      sha,
+      notes: "### Patch Changes\n\n- Update shared guardrails.",
+    });
+    expect(f.publish({}, ["package.json", "CHANGELOG.md"]).status).toBe(0);
+    expect(f.log()).toContain(
+      `release create v0.1.5 --target ${sha} --title v0.1.5 --notes-file -`,
+    );
+  });
+
   it("does not release an ordinary manual version bump with no consumed note", () => {
     const f = fixture();
     f.version("0.2.0");

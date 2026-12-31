@@ -1,91 +1,48 @@
-import { spawnSync } from "node:child_process";
-import {
-  chmodSync,
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
-import { tmpdir } from "node:os";
-import { delimiter, dirname, join } from "node:path";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
-const PACKAGE_ROOT = dirname(fileURLToPath(import.meta.url));
-const WORKFLOW = readFileSync(join(PACKAGE_ROOT, "../../.github/workflows/ci.yml"), "utf8");
-const RELEASE_JOB = WORKFLOW.slice(WORKFLOW.indexOf("\n  release:"));
-const tempDirs = [];
+const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
+const read = (path) => readFileSync(join(root, path), "utf8");
 
-afterEach(() => {
-  while (tempDirs.length > 0) {
-    rmSync(tempDirs.pop(), { recursive: true, force: true });
-  }
-});
-
-/** The release step's shell script, as GitHub Actions would run it. */
-function releaseScript() {
-  const marker = "run: |\n";
-  const lines = RELEASE_JOB.slice(RELEASE_JOB.indexOf(marker) + marker.length).split("\n");
-  return lines.map((line) => line.slice(10)).join("\n");
-}
-
-/**
- * Run the release step for version 1.2.3 with a git and gh that only record
- * what they were asked to do.
- *
- * @param {{ remoteTags?: string, gitStatus?: number }} options
- */
-function release({ remoteTags = "", gitStatus = 0 } = {}) {
-  const dir = mkdtempSync(join(tmpdir(), "guardrails-release-"));
-  tempDirs.push(dir);
-  const bin = join(dir, "bin");
-  mkdirSync(bin);
-  writeFileSync(join(dir, "package.json"), `${JSON.stringify({ version: "1.2.3" })}\n`);
-  writeFileSync(
-    join(bin, "git"),
-    `#!/bin/sh\necho "$@" > "${dir}/git.log"\nprintf %s "${remoteTags}"\nexit ${gitStatus}\n`,
-  );
-  writeFileSync(join(bin, "gh"), `#!/bin/sh\necho "$@" > "${dir}/gh.log"\n`);
-  for (const name of ["git", "gh"]) chmodSync(join(bin, name), 0o755);
-  const result = spawnSync("bash", ["-c", releaseScript()], {
-    cwd: dir,
-    encoding: "utf8",
-    env: { ...process.env, GITHUB_SHA: "abc123", PATH: `${bin}${delimiter}${process.env.PATH}` },
-  });
-  const log = (name) =>
-    existsSync(join(dir, name)) ? readFileSync(join(dir, name), "utf8").trim() : null;
-  return { result, git: log("git.log"), gh: log("gh.log") };
-}
-
-describe("release on merge", () => {
-  it("publishes a new version at the merged commit", () => {
-    const { result, git, gh } = release();
-    expect(result.status, result.stderr).toBe(0);
-    expect(git).toBe("ls-remote --tags origin refs/tags/v1.2.3");
-    expect(gh).toBe("release create v1.2.3 --target abc123 --title v1.2.3 --generate-notes");
-  });
-
-  it("does nothing when the version is already published", () => {
-    const { result, gh } = release({ remoteTags: "abc123\trefs/tags/v1.2.3" });
-    expect(result.status).toBe(0);
-    expect(result.stdout).toMatch(/already published/);
-    expect(gh).toBeNull();
-  });
-
-  it("publishes nothing when it can't read the existing tags", () => {
-    const { result, gh } = release({ gitStatus: 128 });
-    expect(result.status).not.toBe(0);
-    expect(gh).toBeNull();
-  });
-
-  it("runs only on main, after the checks, and is the only job that can write", () => {
-    expect(RELEASE_JOB).toMatch(/needs: checks/);
-    expect(RELEASE_JOB).toMatch(
-      /if: github\.event_name == 'push' && github\.ref == 'refs\/heads\/main'/,
+describe("dev-config release workflow", () => {
+  it("uses the existing GitHub-only release workflow after required main checks", () => {
+    const workflow = read(".github/workflows/ci.yml");
+    expect(workflow).toMatch(/checks:\n\s+uses: \.\/\.github\/workflows\/checks\.yml/);
+    expect(workflow).toMatch(/release:\n\s+needs: checks/);
+    expect(workflow).toContain("github.ref == 'refs/heads/main'");
+    expect(workflow).toContain(
+      "github.event_name == 'push' || github.event_name == 'workflow_dispatch'",
     );
-    expect(RELEASE_JOB).toMatch(/permissions:\n\s+contents: write\n\s+steps:/);
-    expect(WORKFLOW.match(/permissions:/g)).toHaveLength(1);
+    expect(workflow).toContain("uses: ./.github/workflows/changesets.yml");
+    expect(workflow).toMatch(/contents: write\n\s+pull-requests: write/);
+    expect(workflow).toContain("version-file: package.json");
+    expect(workflow).toContain("changelog-file: CHANGELOG.md");
+    expect(workflow).toContain("version-command: pnpm run version-packages");
+    expect(workflow).not.toMatch(/gh release create|changeset publish|NPM_TOKEN|npm publish/);
+    expect(workflow.match(/contents: write/g)).toHaveLength(1);
+  });
+
+  it("keeps all four workspace packages fixed, but the repository root out of the package graph", () => {
+    const config = JSON.parse(read(".changeset/config.json"));
+    expect(config.fixed).toEqual([
+      [
+        "@philcon93/eslint-config",
+        "@philcon93/eslint-config-babel",
+        "@philcon93/stylelint-config",
+        "@philcon93/guardrails",
+      ],
+    ]);
+    expect(config.linked).toEqual([]);
+    expect(config.ignore).toEqual([]);
+    expect(config.commit).toBe(false);
+    expect(config.baseBranch).toBe("main");
+    expect(config.privatePackages).toEqual({ version: true, tag: false });
+    const pkg = JSON.parse(read("package.json"));
+    expect(pkg.private).toBe(true);
+    expect(pkg.devDependencies["@changesets/cli"]).toBe("2.31.1");
+    expect(pkg.scripts["version-packages"]).toBe("node scripts/version-packages.mjs");
+    expect(pkg.scripts).not.toHaveProperty("publish");
   });
 });
