@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { runChangesetRelease } from "../src/changeset-release.mjs";
 import { runCheckAuthors } from "../src/check-authors.mjs";
 import { runGitPreflight } from "../src/git-preflight.mjs";
 import { runInstallHooks } from "../src/install-hooks.mjs";
@@ -10,6 +11,7 @@ function printHelp() {
   process.stdout.write(`Shared guardrails CLI
 
   guardrails check-authors [--range A..B | --pre-push | --commits SHA...]
+  guardrails changeset-release --version-file package.json --changelog-file CHANGELOG.md
   guardrails install-hooks
   guardrails git-preflight --repo philcon93/<repo>
   guardrails repeat [count] [pnpm-script] [-- extra args]
@@ -27,6 +29,9 @@ async function main() {
   }
 
   try {
+    if (command === "changeset-release") {
+      process.exit(runChangesetRelease(argv.slice(1)));
+    }
     if (command === "check-authors") {
       process.exit(runCheckAuthors(argv.slice(1)));
     }

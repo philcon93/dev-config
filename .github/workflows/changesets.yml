@@ -1,0 +1,70 @@
+name: Changesets release
+
+on:
+  workflow_call:
+    inputs:
+      version-file:
+        description: Canonical product package.json, relative to repo root.
+        type: string
+        required: true
+      changelog-file:
+        description: Changelog for the canonical product, relative to repo root.
+        type: string
+        required: true
+      version-command:
+        description: Version packages and consume Changesets notes.
+        type: string
+        required: false
+        default: pnpm exec changeset version
+      node-version:
+        description: Node.js version
+        type: string
+        required: false
+        default: "24"
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: changesets-release-main
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Publish only a previously merged version PR, before the next version
+      # action can switch branches or edit unmerged package/changelog files.
+      - name: Publish merged version to GitHub only
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION_FILE: ${{ inputs.version-file }}
+          CHANGELOG_FILE: ${{ inputs.changelog-file }}
+        run: pnpm exec guardrails changeset-release --version-file "$VERSION_FILE" --changelog-file "$CHANGELOG_FILE"
+      # The studio owner approved this local identity for generated version
+      # commits. The PR actor remains the repository-scoped GitHub Actions bot.
+      - name: Configure approved commit identity
+        run: |
+          git config --local user.name 'Phil'
+          git config --local user.email '13529653+philcon93@users.noreply.github.com'
+      - name: Create or update version PR (no npm publish)
+        uses: changesets/action@a45c4d594aa4e2c509dc14a9f2b3b67ba3780d0d # v1.9.0
+        with:
+          version: ${{ inputs.version-command }}
+          setupGitUser: false
+          commitMode: git-cli
+          commit: "chore: version packages"
+          title: "chore: version packages"
+          createGithubReleases: false
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
