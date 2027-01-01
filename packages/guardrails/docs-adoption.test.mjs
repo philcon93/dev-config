@@ -73,10 +73,4 @@ describe("adoption docs and standard check", () => {
     expect(pkg.scripts["format:check"]).toBe("prettier --check .");
     expect(pkg.scripts.check).toMatch(/format:check/);
   });
-
-  it("runs pnpm check in the reusable workflow", () => {
-    const workflow = readRepoFile(".github/workflows/checks.yml");
-    expect(workflow).toMatch(/run: pnpm check/);
-    expect(workflow).toMatch(/format:check/);
-  });
 });

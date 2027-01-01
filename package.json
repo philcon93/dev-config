@@ -6,9 +6,9 @@
   "scripts": {
     "build": "turbo run build",
     "lint": "turbo run lint && eslint packages",
-    "typecheck": "turbo run typecheck",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "turbo run test",
-    "check": "turbo run lint typecheck test build && eslint packages && pnpm format:check",
+    "check": "turbo run lint test build //#typecheck && eslint packages && pnpm format:check",
     "prepare": "node scripts/prepare.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
