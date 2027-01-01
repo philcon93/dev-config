@@ -5,7 +5,7 @@
  * clicks through to a state a plain route can't show, so it is written once
  * rather than by each session. Reuses a server on the configured base URL,
  * otherwise starts `startCommand` when the config provides one.
- * Always exits within the configured timeout.
+ * The deadline covers asynchronous scenario loading, server startup and capture.
  */
 import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync } from "node:fs";
@@ -268,7 +268,6 @@ export async function runScreenshots(options = {}) {
     throw new Error("screenshots config must include baseUrl, routes and viewports");
   }
   const only = options.only ?? [];
-  const scenarios = await loadScenarios(root, config.scenarios, only);
   const routes = only.length > 0 ? [] : config.routes;
   const timeoutMs = Number(config.timeoutMs) || 90000;
   const deadline = Date.now() + timeoutMs;
@@ -283,6 +282,7 @@ export async function runScreenshots(options = {}) {
   try {
     await withTimeout(
       (async () => {
+        const scenarios = await loadScenarios(root, config.scenarios, only);
         if (!(await isReachable(config.baseUrl))) {
           started = startApp(root, config.startCommand);
           await waitForServer(config.baseUrl, deadline);

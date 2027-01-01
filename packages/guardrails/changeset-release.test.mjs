@@ -238,7 +238,10 @@ describe("GitHub-only Changesets release", () => {
     expect(workflow).toMatch(/setupGitUser: false/);
     expect(workflow).toMatch(/commitMode: git-cli/);
     expect(workflow).toContain("13529653+philcon93@users.noreply.github.com");
-    expect(workflow).toMatch(/actions@|changesets\/action@[0-9a-f]{40}/);
+    expect(workflow).toMatch(
+      /^[ \t]*uses:[ \t]+changesets\/action@a45c4d594aa4e2c509dc14a9f2b3b67ba3780d0d(?:[ \t]+#.*)?[ \t]*$/m,
+    );
+    expect(workflow.match(/changesets\/action@/g)).toHaveLength(1);
     expect(workflow).not.toMatch(/\n\s+publish:/);
     expect(workflow).not.toMatch(/changeset publish|NPM_TOKEN|id-token: write/);
     expect(workflow.indexOf("Publish merged version")).toBeLessThan(

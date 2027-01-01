@@ -36,11 +36,15 @@ function createWorkspace({ installed, afterInstall = installed, packageManager =
     `#!/bin/sh\necho "$@" >> "${dir}/npm.log"\nprintf %s "${afterInstall}" > "${dir}/version"\n`,
   );
   for (const name of ["pnpm", "npm"]) chmodSync(join(bin, name), 0o755);
-  const run = () =>
+  const env = { ...process.env, PATH: `${bin}${delimiter}${process.env.PATH}` };
+  delete env.PLAYWRIGHT_CHROMIUM_PATH;
+  // A consuming fixture has no installed Playwright; do not resolve the host toolchain.
+  delete env.NODE_PATH;
+  const run = (overrides = {}) =>
     spawnSync(process.execPath, [CLI, "workspace"], {
       cwd: dir,
       encoding: "utf8",
-      env: { ...process.env, PATH: `${bin}${delimiter}${process.env.PATH}` },
+      env: { ...env, ...overrides },
     });
   const npmLog = () => {
     try {
@@ -88,6 +92,16 @@ describe("workspace", () => {
     const result = run();
     expect(result.status).toBe(1);
     expect(result.stderr).toMatch(/npm install --global pnpm@12\.15\.0/);
+  });
+
+  it("honors an explicitly configured existing Chromium path", () => {
+    const { run, npmLog } = createWorkspace({ installed: "12.15.0", packageManager: null });
+    const result = run({ PLAYWRIGHT_CHROMIUM_PATH: process.execPath });
+    expect(result.status).toBe(0);
+    expect(result.stdout).toContain(
+      `Chromium: using PLAYWRIGHT_CHROMIUM_PATH (${process.execPath}).`,
+    );
+    expect(npmLog()).toBe("");
   });
 
   it("does nothing in a repo with no pnpm pin and no Playwright", () => {

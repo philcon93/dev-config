@@ -155,7 +155,7 @@ pnpm test:repeat
 
 - `pnpm check` runs lint, typecheck, unit tests, build and `format:check`.
 - `pnpm screenshots` captures the routes in `screenshots.config.json` or `scripts/screenshots.config.json`.
-- `pnpm test:repeat` re-runs `pnpm test` (default 5 times) instead of looping by hand.
+- `pnpm test:repeat` re-runs `pnpm test` (default 5 times) instead of looping by hand. Isolate state across repetitions: use fresh disposable database fixtures or unique test identities and stores, and explicitly control inherited browser/environment overrides. Do not disable real rate limits, authorization checks or other behavioral safeguards to make repetitions pass.
 
 ## 6. Put Playwright on the root if you capture screenshots
 

@@ -195,7 +195,7 @@ jobs:
       playwright: true
 ```
 
-The reusable workflow checks out with full history, installs pnpm and Node, runs a frozen install, checks PR commit authors, then runs `pnpm check`. `pnpm check` includes `format:check`. Pass `screenshots: true` to capture screenshots after checks.
+The reusable workflow checks out with full history, installs pnpm and Node, runs a frozen install, checks PR commit authors, then runs `pnpm check`. `pnpm check` includes `format:check`. Pass `playwright: true` with `screenshots: true` to capture screenshots after checks.
 
 ## Templates
 
