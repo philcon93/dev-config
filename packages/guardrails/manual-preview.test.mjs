@@ -31,9 +31,7 @@ async function simulate(options = {}) {
       pull_request: event,
     },
   };
-  const current = options.stale
-    ? { ...event, head: { ...event.head, sha: "new" } }
-    : event;
+  const current = options.stale ? { ...event, head: { ...event.head, sha: "new" } } : event;
   const status = {
     context: "Vercel",
     state: options.failure ? "failure" : "success",
@@ -91,26 +89,20 @@ async function simulate(options = {}) {
 describe("manual preview", () => {
   it("restricts deployment to owner edits without checking out PR code", () => {
     expect(workflow).toContain("workflow_call:");
-    expect(workflow).toContain(
-      "github.event.sender.id == github.event.repository.owner.id",
-    );
+    expect(workflow).toContain("github.event.sender.id == github.event.repository.owner.id");
     expect(workflow).not.toContain("actions/checkout");
     expect(workflow).not.toContain("secrets.");
   });
 
   it("adds the checkbox without deploying on open", async () => {
-    expect(await simulate({ action: "opened" })).toEqual([
-      line + "\n\nSummary",
-    ]);
+    expect(await simulate({ action: "opened" })).toEqual([line + "\n\nSummary"]);
   });
 
   it("rejects stale approvals, forks, repeat ticks and unsafe paths", async () => {
     expect(await simulate({ stale: true })).toEqual([line, "stale"]);
     expect(await simulate({ fork: true })).toEqual([]);
     expect(await simulate({ before: checked })).toEqual([]);
-    await expect(simulate({ root: "../web" })).rejects.toThrow(
-      "Invalid project-root",
-    );
+    await expect(simulate({ root: "../web" })).rejects.toThrow("Invalid project-root");
   });
 
   it("publishes the approved tree and updates one comment", async () => {
@@ -124,9 +116,7 @@ describe("manual preview", () => {
     ]);
     expect(calls[5]).toContain("Preview requested");
     expect(calls[6][0]).toBe(7);
-    expect(calls[6][1]).toContain(
-      "https://project-git-pv-20-1234567-team.vercel.app",
-    );
+    expect(calls[6][1]).toContain("https://project-git-pv-20-1234567-team.vercel.app");
   });
 
   it("reports rate limits and missing aliases", async () => {
