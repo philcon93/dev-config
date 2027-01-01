@@ -23,9 +23,9 @@ pnpm exec guardrails workspace
 
 Run this before the first `pnpm check`. It installs the pnpm version the repo pins and finds a Chromium for Playwright. If it prints an `export PLAYWRIGHT_CHROMIUM_PATH=...` line, set that before running end-to-end tests or screenshots.
 
-## What a Claude cloud session can't do
+## Tool and environment limits
 
-It can push branches and open pull requests. Claude's own proxy refuses tags, releases, branch deletes and repository settings. GitHub isn't refusing them, so no GitHub login or permission changes that: report it as Claude's limit. A dev-config release publishes itself when a version bump merges. The rest needs a session on Phil's own computer, started from their phone, so collect those steps into one.
+Verify capabilities in the actual coding environment before using them. If a required operation is unavailable or blocked, distinguish tool limitations from GitHub authorization and repository rules. Continue local work where possible; report the specific blocker and the minimum human action needed. Use the reviewed release workflow below for tags and GitHub releases.
 
 ## Required checks
 
