@@ -70,6 +70,12 @@ describe("reusable workflow inputs", () => {
     expect(result.stderr).toMatch(/neither e2e-command nor screenshots/);
   });
 
+  it("fails validation when screenshots are requested without Playwright", () => {
+    const result = validateInputs({ playwright: "false", screenshots: "true" });
+    expect(result.status).toBe(1);
+    expect(result.stderr).toMatch(/screenshots is true; pass playwright: true/);
+  });
+
   it("passes validation when playwright and screenshots are true with empty e2e-command", () => {
     const result = validateInputs({ playwright: "true", screenshots: "true" });
     expect(result.status).toBe(0);

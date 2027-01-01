@@ -9,7 +9,7 @@ on:
         required: false
         default: ""
       playwright:
-        description: Install Playwright Chromium with OS dependencies before the e2e command.
+        description: Install Playwright Chromium with OS dependencies before e2e or screenshots.
         type: boolean
         required: false
         default: false
@@ -50,6 +50,10 @@ jobs:
           fi
           if [ -n "$E2E_COMMAND" ] && [ "$PLAYWRIGHT" != "true" ]; then
             echo "e2e-command is set; pass playwright: true so Chromium is installed." >&2
+            exit 1
+          fi
+          if [ "$SCREENSHOTS" = "true" ] && [ "$PLAYWRIGHT" != "true" ]; then
+            echo "screenshots is true; pass playwright: true so Chromium is installed." >&2
             exit 1
           fi
       - run: pnpm install --frozen-lockfile

@@ -219,6 +219,25 @@ describe("screenshots scenarios", () => {
     expect(result.stderr).toMatch(/Unknown screenshots scenario: nope\. Known scenarios: friends/);
   });
 
+  it("enforces its deadline when a scenario import never resolves", () => {
+    const dir = createScenarioDir({ scenarios: ["hung.mjs"], timeoutMs: 200 });
+    writeFileSync(
+      join(dir, "hung.mjs"),
+      "setInterval(() => {}, 1000);\nawait new Promise(() => {});\nexport default async () => {};\n",
+    );
+    // An independent child-process timeout prevents the regression itself hanging CI.
+    const result = spawnSync(process.execPath, [CLI, "screenshots"], {
+      cwd: dir,
+      encoding: "utf8",
+      timeout: 3000,
+      killSignal: "SIGKILL",
+    });
+    expect(result.error).toBeUndefined();
+    expect(result.signal).toBeNull();
+    expect(result.status).toBe(1);
+    expect(result.stderr).toMatch(/screenshots timed out after 200ms/);
+  }, 10_000);
+
   it("fails when a scenario has no default export", () => {
     const result = runScreenshots(createScenarioDir({ scenarios: ["empty.mjs"] }));
     expect(result.status).toBe(1);
