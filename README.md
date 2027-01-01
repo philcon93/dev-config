@@ -19,16 +19,16 @@ Adopting these packages in a product monorepo: follow the ordered checklist in [
 
 ## Install
 
-Use pnpm's git subdirectory syntax. Quote the specifier so the shell does not treat `&` as a background operator. Pin `v0.1.5`.
+Use pnpm's git subdirectory syntax. Quote the specifier so the shell does not treat `&` as a background operator. Pin `v0.1.6`.
 
 Install shared tooling on the **monorepo root** `package.json`. Screenshots resolve Playwright from that root file.
 
 ```json
 {
   "devDependencies": {
-    "@philcon93/eslint-config": "github:philcon93/dev-config#v0.1.5&path:packages/eslint-config",
-    "@philcon93/stylelint-config": "github:philcon93/dev-config#v0.1.5&path:packages/stylelint-config",
-    "@philcon93/guardrails": "github:philcon93/dev-config#v0.1.5&path:packages/guardrails",
+    "@philcon93/eslint-config": "github:philcon93/dev-config#v0.1.6&path:packages/eslint-config",
+    "@philcon93/stylelint-config": "github:philcon93/dev-config#v0.1.6&path:packages/stylelint-config",
+    "@philcon93/guardrails": "github:philcon93/dev-config#v0.1.6&path:packages/guardrails",
     "eslint": "^9.38.0",
     "prettier": "^3",
     "stylelint": "^18.3.0"
@@ -80,7 +80,7 @@ TypeScript 7 repos should install `@philcon93/eslint-config-babel`. That package
     "@babel/eslint-parser": "^8.1.8",
     "@babel/preset-react": "^8.1.5",
     "@babel/preset-typescript": "^8.1.8",
-    "@philcon93/eslint-config-babel": "github:philcon93/dev-config#v0.1.5&path:packages/eslint-config-babel",
+    "@philcon93/eslint-config-babel": "github:philcon93/dev-config#v0.1.6&path:packages/eslint-config-babel",
     "eslint": "^9.38.0",
     "typescript": "^7.1.2"
   }
@@ -189,7 +189,7 @@ on:
 
 jobs:
   checks:
-    uses: philcon93/dev-config/.github/workflows/checks.yml@v0.1.5
+    uses: philcon93/dev-config/.github/workflows/checks.yml@v0.1.6
     with:
       e2e-command: pnpm test:e2e
       playwright: true
