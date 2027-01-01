@@ -1,6 +1,6 @@
 {
   "name": "@philcon93/guardrails",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "Shared commit-author, hook, repeat and screenshot CLI for philcon93 repos.",
   "type": "module",
   "bin": {
